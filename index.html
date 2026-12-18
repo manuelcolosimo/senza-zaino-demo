@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Percorsi Senza Zaino – prototipo</title>
+<meta name="claude:search" content="Prototipo cliccabile di un catalogo digitale riservato per Percorsi di differenziazione dell'apprendimento, Istruzioni per l'Uso e Strumenti di una rete di scuole, con moduli per formatori e scuole polo. Si può cambiare ruolo per cercare schede, gestire contenuti e utenti, assegnare formazioni, registrare visite e vedere un cruscotto per regione. Interfaccia calda in blu notte con accenti rosa e verde lime, pulsanti grandi e menu semplice.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fffcf5,#121821);--ink:light-dark(#1c2a42,#eef2f7);--mut:light-dark(#5a6579,#a3adbd);--line:light-dark(#e9e2d2,#2b3442);--card:light-dark(#ffffff,#1b2230);--soft:light-dark(#fdf1d6,#1f2733);--pri:light-dark(#1b3f6e,#a9c8f0);--band:#1b3f6e;--pink:light-dark(#d9709d,#f2a9c8);--lime:#c6e15e;--acc:#c6e15e;--ok:light-dark(#2e7d4f,#7fd6a1);--warn:light-dark(#a35d00,#f0b35c);--err:light-dark(#b3261e,#f29b94);--sh:0 2px 14px light-dark(rgba(27,63,110,.09),rgba(0,0,0,.35))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Poppins,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.15;margin:.2em 0 .5em;font-weight:600}h1{font-size:clamp(30px,4.4vw,44px)}h2{font-size:23px}h3{font-size:19px}
+a{color:var(--pri)}button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:9px 18px;min-height:46px;font-weight:500}
+button.p{background:var(--pri);color:var(--bg);border-color:var(--pri);font-weight:600}button.a{background:var(--lime);color:#1b3f6e;border-color:var(--lime);font-weight:600}button.x{color:var(--err)}
+input,select,textarea{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:11px 14px;font-size:17px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:none}
+:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 5px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 18px}.scroll{overflow-x:auto}
+.mut{color:var(--mut)}.small{font-size:15px}
+.ic{flex:none;vertical-align:middle}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.demo{background:var(--soft);font-size:14px;border-bottom:1px solid var(--line)}.demo .wrap{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;padding:6px 18px}
+.demo .wrap{flex-wrap:nowrap}@media(max-width:600px){.demo label,.demo a{display:none}.demo select{flex:1}}
+.demo .pill{background:var(--pink);color:#fff;border-radius:999px;padding:2px 10px;font-weight:600;font-size:13px}.demo label{margin:0;font-size:14px;font-weight:500}
+.demo select{width:auto;max-width:100%;padding:3px 30px 3px 10px;font-size:15px;border-radius:999px;border-width:1px}.demo a{font-size:14px}
+.top{background:var(--band);color:#fff;position:sticky;top:0;z-index:20}.top .hd{display:flex;align-items:center;gap:18px;padding:12px 18px}
+.brand{color:#fff;text-decoration:none;display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.15}.brand b{font-size:19px;font-weight:700}
+.brand .dot{width:40px;height:40px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--band);flex:none}
+.mainnav{display:flex;gap:4px;flex:1;justify-content:center;flex-wrap:wrap}.mainnav a,.mainnav button{color:#fff;text-decoration:none;padding:9px 16px;border-radius:999px;font-weight:500;font-size:16px;display:inline-flex;align-items:center;gap:8px;background:none;border:0;min-height:44px}
+.mainnav a.on{background:#fff;color:var(--band)}.mainnav a:hover,.mainnav button:hover{background:rgba(255,255,255,.14)}.mainnav a.on:hover{background:#fff}
+.userchip{width:46px;height:46px;border-radius:50%;padding:0;background:var(--lime);color:#1b3f6e;border:0;font-weight:700;flex:none;margin-left:auto}
+.badge{display:inline-grid;place-items:center;min-width:22px;height:22px;background:var(--pink);color:#fff;border-radius:99px;font-size:12px;font-weight:700;padding:0 6px}
+.tabbar{display:none}
+main{padding:0 0 70px}main>.wrap{padding-top:28px}
+@media(max-width:820px){.mainnav{display:none}.tabbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 18px rgba(0,0,0,.08);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
+.tabbar a,.tabbar button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12.5px;font-weight:500;color:var(--mut);text-decoration:none;border:0;background:none;padding:4px 0;min-height:54px;border-radius:14px;position:relative}
+.tabbar a.on{color:var(--pri);background:var(--soft)}.tabbar .badge{position:absolute;top:0;right:calc(50% - 22px);min-width:18px;height:18px;font-size:11px}
+main{padding-bottom:110px}.brand b{font-size:17px}}
+</style>
+<div id="app"><p class="wrap" style="padding:40px 18px">Caricamento del prototipo…</p></div>
+<style>
+.hero{background:var(--band);color:#fff;position:relative;padding:34px 0 70px}.hero h1{color:#fff;margin:0}.hero .kick{color:var(--pink);font-size:20px;margin:0 0 6px;font-weight:500}:root .hero .kick{color:#f4a7c7}
+.ul{background:linear-gradient(transparent 80%,var(--lime) 80%,var(--lime) 92%,transparent 92%)}
+.wave{position:absolute;left:0;right:0;bottom:-1px;width:100%;height:46px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px;margin-top:-34px;position:relative}
+@media(max-width:600px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.tile{background:var(--card);border-radius:22px;box-shadow:var(--sh);padding:18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:4px;min-height:150px;border:2px solid transparent}
+.tile:hover{border-color:var(--pink)}.tile b{font-size:18px;font-weight:600;line-height:1.25}.tile span:last-child{font-size:14px;color:var(--mut);line-height:1.35}
+.tic{width:52px;height:52px;border-radius:16px;display:grid;place-items:center;background:var(--soft);color:var(--pri);margin-bottom:8px}
+.tile:nth-child(3n+2) .tic{background:light-dark(#fbe3ee,#3a2531);color:var(--pink)}.tile:nth-child(3n) .tic{background:light-dark(#eef6d3,#2a3320);color:light-dark(#5b7a0f,#c6e15e)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px 20px;display:flex;flex-direction:column;gap:8px;text-decoration:none;color:inherit;border:2px solid transparent}
+a.card:hover{border-color:var(--pink)}
+.tag{display:inline-block;font-size:14px;padding:3px 11px;border-radius:99px;background:var(--soft);margin:0 5px 5px 0}
+.tipo{font-size:14px;font-weight:600;color:var(--pri);display:inline-flex;gap:6px;align-items:center}.tipo::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--pri)}.tipo.ipu{color:var(--pink)}.tipo.ipu::before{background:var(--pink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.search{display:flex;gap:10px;align-items:center;background:var(--card);box-shadow:var(--sh);border-radius:999px;padding:6px 8px 6px 20px;margin:18px 0 12px}.search input{border:0;background:none;padding:10px 4px;font-size:18px}.search .ic{color:var(--mut)}
+details.filt{background:var(--card);border-radius:20px;box-shadow:var(--sh);margin:0 0 22px}details.filt summary{cursor:pointer;padding:14px 20px;font-weight:600;list-style:none;display:flex;justify-content:space-between;align-items:center}details.filt summary::after{content:"+";font-size:24px;color:var(--pri)}details.filt[open] summary::after{content:"–"}
+.filters{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,200px),1fr));gap:4px 14px;padding:0 20px 18px}
+.box .filters,.bo .filters{padding:0;background:none}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button.on{background:var(--pri);color:var(--bg);border-color:var(--pri)}
+.two{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);gap:28px}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.body{max-width:72ch}.body h2{font-size:21px;margin-top:1.3em;color:var(--pri)}.body table{border-collapse:collapse;width:100%;margin:10px 0;font-size:16px}.body td,.body th{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}.body th{background:var(--soft)}.body img{max-width:100%;border-radius:14px}
+.box{background:var(--card);border-radius:20px;box-shadow:var(--sh);padding:18px 20px;margin-bottom:16px}
+.note{border-left:5px solid var(--lime);background:var(--soft);padding:12px 16px;border-radius:12px;margin:12px 0;font-size:16px}
+table.t{border-collapse:collapse;width:100%;font-size:16px;background:var(--card);border-radius:16px;overflow:hidden;box-shadow:var(--sh)}table.t th,table.t td{border-bottom:1px solid var(--line);padding:11px 12px;text-align:left;vertical-align:middle}table.t th{font-size:14px;color:var(--mut);background:var(--soft);font-weight:600}
+table.t input,table.t select{padding:7px 10px;min-height:40px;font-size:16px}
+.st{font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}.st.ok{color:var(--ok);background:light-dark(#e3f3e9,#1d3328)}.st.wa{color:var(--warn);background:light-dark(#fdf0d9,#3a2e1a)}.st.no{color:var(--err);background:light-dark(#fbe4e2,#3a1f1d)}
+.bo{display:grid;grid-template-columns:240px minmax(0,1fr);gap:26px}.bo aside{display:flex;flex-direction:column;gap:4px}.bo aside a{display:block;padding:11px 16px;border-radius:999px;text-decoration:none;color:inherit;font-weight:500}.bo aside a.on{background:var(--pri);color:var(--bg)}.bo aside a:not(.on):hover{background:var(--soft)}
+@media(max-width:820px){.bo{grid-template-columns:minmax(0,1fr)}.bo aside{flex-direction:row;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}.bo aside a{white-space:nowrap;background:var(--card);box-shadow:var(--sh);flex:none}.bo aside p{display:none}}
+.tb{display:flex;flex-wrap:wrap;gap:4px;padding:6px;border:2px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;background:var(--soft)}.tb button{min-height:36px;padding:3px 12px;font-size:14px}
+.ed{min-height:260px;border:2px solid var(--line);border-radius:0 0 14px 14px;padding:12px 18px;background:var(--card)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:4px 14px}.checks label{font-weight:400;display:flex;gap:10px;align-items:flex-start;margin:5px 0}.checks input{width:22px;height:22px;margin-top:3px;flex:none}
+.inl{display:flex;gap:8px;align-items:center;font-weight:600}.inl input{width:22px;height:22px}
+.comment{border-top:1px solid var(--line);padding:12px 0}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--band);color:#fff;padding:14px 20px;border-radius:16px;font-weight:500;max-width:92vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60;box-shadow:var(--sh)}#toast.on{opacity:1}
+#modal{position:fixed;inset:0;background:rgba(15,25,45,.5);display:none;align-items:flex-start;justify-content:center;padding:4vh 14px;z-index:50;overflow:auto}#modal.on{display:flex}
+#modal .in{background:var(--bg);border-radius:24px;padding:24px;max-width:760px;width:100%}
+.paper{background:#fff;color:#1c2a42;box-shadow:0 6px 24px rgba(0,0,0,.15);padding:34px 38px;font-size:14px;border-radius:6px}.paper .hd{display:flex;justify-content:space-between;border-bottom:3px solid #1b3f6e;padding-bottom:8px;margin-bottom:14px;font-size:12px;color:#55606e}
+.login{max-width:560px;margin:10px auto}.demoacc button{margin:0 6px 6px 0;min-height:40px}
+.chip{display:inline-flex;gap:6px;align-items:center;background:var(--soft);border-radius:99px;padding:3px 6px 3px 14px;margin:0 6px 6px 0;font-size:15px}.chip button{min-height:28px;padding:0 9px;border:0;background:none}
+.hero2{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;align-items:flex-end}
+.newsbar{display:flex;justify-content:space-between;gap:10px;font-size:16px;align-items:center;background:light-dark(#fbe3ee,#3a2531);border-radius:16px;padding:12px 18px;margin-bottom:18px}
+.sheet a,.sheet button{display:flex;align-items:center;gap:14px;width:100%;padding:14px 16px;border-radius:16px;text-decoration:none;color:var(--ink);font-size:18px;font-weight:500;border:0;background:none;min-height:58px;text-align:left}.sheet a:hover,.sheet button:hover{background:var(--soft)}.sheet .ic{color:var(--pri)}
+.sheet-user{display:flex;gap:14px;align-items:center;padding:6px 16px 16px;border-bottom:1px solid var(--line);margin-bottom:8px}.sheet-user .userchip{margin:0}
+.list a{display:flex;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--line);text-decoration:none;color:var(--ink)}.list a .tic{width:44px;height:44px;margin:0;border-radius:14px}.list a span{display:flex;flex-direction:column}.list small{color:var(--mut);font-size:14px}
+footer{border-top:1px solid var(--line);font-size:14px;color:var(--mut);padding:18px 0 40px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:4px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:13px}.stack td:empty{display:none}table.t.stack tr{border-bottom:1px solid var(--line)}table.t.stack td{border:0}}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr));gap:12px;margin:16px 0 22px}.kpi{background:var(--card);box-shadow:var(--sh);border-radius:20px;padding:14px 16px}.kpi b{display:block;font-size:36px;line-height:1.05;font-weight:600;color:var(--pri)}.kpi span{font-size:14px;color:var(--mut)}
+.bar{height:8px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:4px;min-width:80px}.bar i{display:block;height:100%;border-radius:99px}
+.stackbar{display:flex;height:22px;border-radius:6px;overflow:hidden;min-width:140px;margin-bottom:4px}.stackbar i{display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;font-weight:800;font-style:normal}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}.steps div{border:2px solid var(--line);border-radius:12px;padding:10px 12px;font-weight:600;display:flex;flex-direction:column;gap:6px}.steps div b{display:inline-flex;width:26px;height:26px;border-radius:50%;align-items:center;justify-content:center;background:var(--line);font-size:13px}.steps div.on{border-color:var(--pri)}.steps div.on b{background:var(--pri);color:var(--bg)}.steps button{min-height:32px;padding:2px 8px;font-size:13px;align-self:flex-start}
+.obs{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 16px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.seg{display:flex;gap:4px;flex-wrap:wrap}.seg label{margin:0;font-weight:500;border:2px solid var(--line);border-radius:999px;padding:9px 16px;background:var(--card);display:flex;gap:6px;align-items:center;cursor:pointer}.seg input{width:auto}.seg label:has(input:checked){background:var(--pri);color:var(--bg);border-color:var(--pri)}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<div id="toast" role="status"></div>
+<div id="modal" role="dialog" aria-modal="true"><div class="in" id="modalin"></div></div>
+<script>
+{
+const K='sz-proto-v1',KM='sz-proto-me';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const fmt=d=>{if(!d)return'';const[y,m,g]=d.split('-');return g+'/'+m+'/'+y};
+const RUOLI={docente:'Docente',formatore:'Formatore',referente:'Referente scolastico',polo:'Referente Scuola Polo',redazione:'Redazione e comitato scientifico',admin:'Amministrazione centrale / e-Lab'};
+const STATI={approvato:'Approvato',attesa:'In attesa',disabilitato:'Disabilitato',rifiutato:'Rifiutato'};
+
+const P=(ob,org,fasi)=>`<h2>Obiettivi</h2><p>${ob}</p><h2>Organizzazione della classe</h2><ul>${org.map(x=>`<li>${x}</li>`).join('')}</ul><h2>Fasi</h2><table><tr><th>Fase</th><th>Durata</th><th>Cosa si fa</th></tr>${fasi.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</table>`;
+const I=(a,steps)=>`<h2>A cosa serve</h2><p>${a}</p><h2>Passaggi</h2><ol>${steps.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+const M=(t,f,a,ar,ma,c)=>({fascia:f,ambito:a,argomento:ar,materia:ma||'',complessita:c});
+
+function seed(){return{seq:200,
+schools:[
+{id:1,nome:'IC Demo Capofila',codice:'SZ-NO01',mecc:'',regione:'Piemonte',polo:true,fase:'A regime',anno:2022,auto:{1:4,2:3,3:4,4:3,5:4,6:4,7:3,8:2}},
+{id:2,nome:'IC Demo Nord',codice:'SZ-4821',mecc:'',regione:'Toscana',polo:true,fase:'A regime',anno:2015,auto:{1:4,2:4,3:4,4:4,5:4,6:4,7:3,8:3}},
+{id:3,nome:'IC Demo Sud',codice:'SZ-7305',mecc:'',regione:'Puglia',polo:true,fase:'Avvio',anno:2024,auto:{1:3,2:2,3:3,4:2,5:3,6:4,7:2,8:1}},
+{id:4,nome:'IC Demo Est',codice:'SZ-5610',mecc:'',regione:'Piemonte',polo:false,fase:'In adesione',anno:2026,auto:{}},
+{id:5,nome:'IC Demo Ovest',codice:'SZ-2287',mecc:'',regione:'Toscana',polo:false,fase:'Avvio',anno:2025,auto:{1:3,2:2,3:3,4:2,5:4,6:3,7:1,8:1}},
+{id:6,nome:'IC Demo Centro',codice:'SZ-9043',mecc:'',regione:'Lazio',polo:true,fase:'A regime',anno:2018,auto:{1:4,2:4,3:3,4:4,5:4,6:4,7:3,8:3}},
+{id:7,nome:'IC Demo Mare',codice:'SZ-3375',mecc:'',regione:'Puglia',polo:false,fase:'In adesione',anno:2026,auto:{}}],
+reqs:[{id:1,t:'Aule organizzate in aree di lavoro e tavoli a isole'},{id:2,t:'Agorà o spazio per l’assemblea di classe'},{id:3,t:'Materiale didattico comune, senza zaino individuale'},{id:4,t:'Strumenti didattici e di gestione in uso (IpU, agenda, clessidre)'},{id:5,t:'Formazione iniziale dei docenti completata'},{id:6,t:'Docente referente Senza Zaino nominato'},{id:7,t:'Progettazione condivisa nel team docenti'},{id:8,t:'Coinvolgimento delle famiglie e del territorio'}],
+richieste:[
+{id:1,scuola:4,tipo:'Formazione iniziale',tema:'Avvio del modello e allestimento delle aule',periodo:'Febbraio 2027',note:'Tre classi prime della primaria',stato:'nuova',formatore:'',data:'',ore:0,presenze:[]},
+{id:2,scuola:3,tipo:'Affiancamento',tema:'IpU e strumenti di gestione',periodo:'Gennaio 2027',note:'',stato:'assegnata',formatore:'d.greco',data:'2027-01-20',ore:6,presenze:[]},
+{id:3,scuola:5,tipo:'Formazione iniziale',tema:'Approccio globale al curricolo',periodo:'Novembre 2026',note:'',stato:'svolta',formatore:'l.bianchi',data:'2026-11-12',ore:12,presenze:['Elisa Fontana','Marco Leone','Giada Serra','Paolo Riva']},
+{id:4,scuola:1,tipo:'Approfondimento tematico',tema:'Valutazione nel modello Senza Zaino',periodo:'Gennaio 2027',note:'Aperto ai docenti della secondaria',stato:'assegnata',formatore:'c.riva',data:'2027-01-15',ore:4,presenze:[]},
+{id:5,scuola:7,tipo:'Formazione iniziale',tema:'Avvio del modello',periodo:'Marzo 2027',note:'',stato:'nuova',formatore:'',data:'',ore:0,presenze:[]},
+{id:6,scuola:2,tipo:'Affiancamento',tema:'Agorà e assemblea di classe',periodo:'Gennaio 2027',note:'',stato:'assegnata',formatore:'l.bianchi',data:'2027-01-28',ore:3,presenze:[]}],
+visite:[
+{id:1,scuola:5,autore:'l.bianchi',data:'2026-12-03',tipo:'Affiancamento',oss:{1:'si',2:'parziale',3:'si',4:'parziale',5:'si',6:'si',7:'no',8:'no'},forza:'Aule ben riallestite, i bambini usano con autonomia il materiale comune.',sugg:'Introdurre l’agorà del mattino e una prima IpU sulla gestione dei turni.',stato:'inviata'},
+{id:2,scuola:6,autore:'e.conti',data:'2026-10-20',tipo:'Verifica requisiti',oss:{1:'si',2:'si',3:'si',4:'si',5:'si',6:'si',7:'si',8:'parziale'},forza:'Modello pienamente realizzato in tutte le classi.',sugg:'Rafforzare il coinvolgimento delle famiglie oltre al Senza Zaino Day.',stato:'inviata'},
+{id:3,scuola:3,autore:'d.greco',data:'2026-11-25',tipo:'Affiancamento',oss:{1:'si',2:'parziale',3:'parziale',4:'no',5:'si',6:'si',7:'parziale',8:'no'},forza:'Buona motivazione del team.',sugg:'Avviare l’uso degli strumenti di gestione: clessidra e semaforo della voce.',stato:'inviata'},
+{id:4,scuola:2,autore:'e.conti',data:'2026-09-30',tipo:'Verifica requisiti',oss:{1:'si',2:'si',3:'si',4:'si',5:'si',6:'si',7:'si',8:'si'},forza:'Scuola di riferimento per la regione.',sugg:'Documentare i Percorsi per il catalogo della rete.',stato:'inviata'},
+{id:5,scuola:1,autore:'c.riva',data:'2026-10-10',tipo:'Verifica requisiti',oss:{1:'si',2:'si',3:'si',4:'si',5:'si',6:'si',7:'parziale',8:'parziale'},forza:'Ottima organizzazione degli spazi nella primaria.',sugg:'Estendere la progettazione condivisa alla secondaria.',stato:'inviata'}],
+users:[
+{u:'m.rossi',nome:'Marta',cognome:'Rossi',email:'m.rossi@esempio.it',scuola:1,ruolo:'docente',stato:'approvato',pref:[1,4]},
+{u:'l.bianchi',nome:'Luca',cognome:'Bianchi',email:'l.bianchi@esempio.it',scuola:2,ruolo:'formatore',stato:'approvato',pref:[],gruppo:'GF',regione:'Toscana',comp:['Allestimento aule','IpU e strumenti','Infanzia'],disp:'Mercoledì pomeriggio e sabato mattina'},
+{u:'a.verdi',nome:'Anna',cognome:'Verdi',email:'a.verdi@esempio.it',scuola:1,ruolo:'referente',stato:'approvato',pref:[]},
+{u:'g.neri',nome:'Giulia',cognome:'Neri',email:'g.neri@esempio.it',scuola:2,ruolo:'redazione',stato:'approvato',pref:[]},
+{u:'elab',nome:'Ufficio',cognome:'e-Lab',email:'elab@esempio.it',scuola:1,ruolo:'admin',stato:'approvato',pref:[]},
+{u:'s.gallo',nome:'Sara',cognome:'Gallo',email:'s.gallo@esempio.it',scuola:1,ruolo:'docente',stato:'attesa',pref:[]},
+{u:'p.ferri',nome:'Paolo',cognome:'Ferri',email:'p.ferri@esempio.it',scuola:2,ruolo:'docente',stato:'attesa',pref:[]},
+{u:'e.conti',nome:'Elena',cognome:'Conti',email:'e.conti@esempio.it',scuola:2,ruolo:'formatore',stato:'approvato',pref:[],gruppo:'GFF',regione:'Toscana',comp:['Approccio globale al curricolo','Valutazione','Formazione dei formatori'],disp:'Un incontro al mese, anche online'},
+{u:'d.greco',nome:'Davide',cognome:'Greco',email:'d.greco@esempio.it',scuola:3,ruolo:'formatore',stato:'approvato',pref:[],gruppo:'GF',regione:'Puglia',comp:['Allestimento aule','IpU e strumenti','Primaria'],disp:'Martedì e giovedì pomeriggio'},
+{u:'c.riva',nome:'Chiara',cognome:'Riva',email:'c.riva@esempio.it',scuola:1,ruolo:'formatore',stato:'approvato',pref:[],gruppo:'GFF',regione:'Piemonte',comp:['Avvio nuove scuole','Secondaria di primo grado','Valutazione'],disp:'Venerdì, in presenza in Piemonte e Lombardia'},
+{u:'f.marino',nome:'Franco',cognome:'Marino',email:'f.marino@esempio.it',scuola:1,ruolo:'polo',stato:'approvato',pref:[]}],
+dims:[
+{k:'fascia',n:"Fascia d'età",v:['0–6','6–11','11–13'],tipi:['Percorso','IpU']},
+{k:'ambito',n:'Ambito',v:["Organizzazione dell'aula",'Autonomia e responsabilità','Didattica differenziata','Valutazione'],tipi:['Percorso','IpU']},
+{k:'argomento',n:'Argomento',v:['Lavoro di gruppo','Gestione del tempo','Uso dei materiali','Autocorrezione','Regole condivise'],tipi:['Percorso','IpU']},
+{k:'materia',n:'Materia',v:['Italiano','Matematica','Scienze','Trasversale'],tipi:['Percorso']},
+{k:'complessita',n:'Complessità',v:['Bassa','Media','Alta'],tipi:['Percorso','IpU']}],
+strTipi:['Apprendimento','Gestione','Cancelleria'],
+pdfs:[{id:1,nome:'Clessidre – presentazione.pdf',kb:420},{id:2,nome:'Clessidre – cartellini da stampare.pdf',kb:180},{id:3,nome:'Semaforo della voce – presentazione.pdf',kb:350},{id:4,nome:'Semaforo – sagome da stampare.pdf',kb:220},{id:5,nome:'Schede autocorrettive – presentazione.pdf',kb:510},{id:6,nome:'Schede autocorrettive – addizioni.pdf',kb:300},{id:7,nome:'Etichette cancelleria – da stampare.pdf',kb:140}],
+strumenti:[{id:1,titolo:'Clessidre colorate',tipo:'Gestione',files:[1,2]},{id:2,titolo:'Semaforo della voce',tipo:'Gestione',files:[3,4]},{id:3,titolo:'Schede autocorrettive di matematica',tipo:'Apprendimento',files:[5,6]},{id:4,titolo:'Etichette per la cancelleria condivisa',tipo:'Cancelleria',files:[7]}],
+modelli:[{id:1,nome:'Modello vuoto – Percorso.odt',kb:38},{id:2,nome:'Modello vuoto – IpU.odt',kb:31}],
+schede:[
+{id:1,tipo:'Percorso',titolo:'Il tavolo a isole: lavorare in piccolo gruppo',vis:'scuola',meta:M(0,'6–11',"Organizzazione dell'aula",'Lavoro di gruppo','Trasversale','Media'),kw:['isole','piccolo gruppo','tavoli'],links:[4,5],str:[1,4],pub:true,tpl:false,credits:'Redazione Senza Zaino; IC Demo Nord (classe 3ª B)',likes:['l.bianchi','a.verdi'],comm:[{id:1,u:'a.verdi',t:'Provato in seconda: dopo due settimane i turni ai tavoli funzionano da soli.',d:'2026-12-02'}],
+body:P('Organizzare la classe in tavoli a isole di 4–5 alunni, con ruoli a rotazione, per differenziare il lavoro e rendere gli alunni responsabili del materiale comune.',['Quattro isole da 5 posti con un cestino di materiale comune','Un cartellone con i ruoli: responsabile materiale, tempo, voce, relatore','Una zona di lavoro individuale per chi ha bisogno di concentrazione'],[['Avvio','15 min','Presentazione dei ruoli e del cartellone'],['Lavoro','40 min','Attività differenziate per isola, con la clessidra per i turni'],['Chiusura','10 min','Il relatore racconta il lavoro del gruppo; riordino del materiale']])},
+{id:2,tipo:'Percorso',titolo:'Matematica differenziata con le schede autocorrettive',vis:'scuola',meta:M(0,'6–11','Didattica differenziata','Autocorrezione','Matematica','Media'),kw:['autocorrezione','matematica','addizioni'],links:[6],str:[3],pub:true,tpl:false,credits:'Comitato scientifico; IC Demo Capofila',likes:['m.rossi'],comm:[],
+body:P('Permettere a ciascun alunno di esercitarsi al proprio livello e di verificare da solo i risultati.',['Tre livelli di schede in contenitori colorati','Postazione di autocorrezione con le soluzioni coperte'],[['Scelta','5 min','Ogni alunno sceglie il livello concordato con l’insegnante'],['Esercizio','30 min','Lavoro individuale o a coppie'],['Correzione','15 min','Autocorrezione e annotazione sul diario di bordo']])},
+{id:3,tipo:'Percorso',titolo:'La giornata visibile: agenda e tempi della classe',vis:'scuola',meta:M(0,'0–6','Autonomia e responsabilità','Gestione del tempo','Trasversale','Bassa'),kw:['agenda','tempi','routine'],links:[4],str:[1],pub:true,tpl:false,credits:'IC Demo Sud (scuola dell’infanzia)',likes:[],comm:[],
+body:P('Rendere visibile la sequenza della giornata con immagini, perché i bambini sappiano cosa succede e quando.',['Un’agenda illustrata all’ingresso','Cartellini spostabili per ogni momento della giornata'],[['Accoglienza','10 min','Si legge insieme l’agenda del giorno'],['Durante la giornata','—','Un bambino sposta il cartellino a ogni cambio di attività']])},
+{id:4,tipo:'IpU',titolo:'IpU – Usare la clessidra per i turni di lavoro',vis:'scuola',meta:M(0,'6–11','Autonomia e responsabilità','Gestione del tempo','','Bassa'),kw:['clessidra','turni'],links:[1],str:[1],pub:true,tpl:false,credits:'Redazione Senza Zaino',likes:['m.rossi','l.bianchi','a.verdi'],comm:[],
+body:I('Dare a tutti lo stesso tempo per parlare o usare un materiale, senza che sia l’insegnante a chiamare il turno.',['Il responsabile del tempo prende la clessidra del colore del tavolo.','Chi ha il turno la gira e inizia.','Quando la sabbia finisce passa la parola al compagno a destra.','A fine attività la clessidra torna al suo posto.'])},
+{id:5,tipo:'IpU',titolo:'IpU – Il semaforo della voce',vis:'scuola',meta:M(0,'6–11',"Organizzazione dell'aula",'Lavoro di gruppo','','Bassa'),kw:['voce','rumore','semaforo'],links:[],str:[2],pub:true,tpl:false,credits:'IC Demo Nord',likes:[],comm:[],
+body:I('Regolare il volume della voce durante il lavoro a gruppi con un segnale visivo condiviso.',['Verde: si lavora parlando a bassa voce.','Giallo: si abbassa ancora la voce.','Rosso: silenzio, si ascolta l’insegnante o il relatore.'])},
+{id:6,tipo:'IpU',titolo:'IpU – Correggersi da soli con la scheda autocorrettiva',vis:'scuola',meta:M(0,'6–11','Didattica differenziata','Autocorrezione','','Media'),kw:['autocorrezione'],links:[2],str:[3],pub:true,tpl:false,credits:'Comitato scientifico',likes:[],comm:[],
+body:I('Imparare a verificare il proprio lavoro senza attendere la correzione dell’insegnante.',['Completa la scheda a matita.','Prendi la soluzione dalla postazione di autocorrezione.','Segna gli errori con il colore verde, non cancellare.','Annota nel diario di bordo cosa devi ripassare.'])},
+{id:7,tipo:'Percorso',titolo:'Avviare una classe Senza Zaino: percorso per formatori',vis:'formazione',meta:M(0,'6–11',"Organizzazione dell'aula",'Lavoro di gruppo','Trasversale','Alta'),kw:['avvio','formazione'],links:[1,5],str:[1,2,4],pub:true,tpl:false,credits:'Gruppo Formatori',likes:[],comm:[],
+body:P('Accompagnare un gruppo di docenti nel riallestimento dell’aula e nell’introduzione delle prime IpU.',['Incontro in presenza nell’aula da riallestire','Kit di Strumenti di gestione da presentare'],[['Osservazione','1 h','Analisi dell’aula esistente'],['Riallestimento','2 h','Isole, angoli e materiali comuni'],['Prime IpU','1 h','Clessidra e semaforo della voce']])},
+{id:8,tipo:'Percorso',titolo:'Il regolamento costruito con la classe',vis:'scuola',meta:M(0,'11–13','Autonomia e responsabilità','Regole condivise','Trasversale','Media'),kw:['regole','assemblea'],links:[],str:[],pub:false,tpl:false,credits:'IC Demo Capofila',likes:[],comm:[],
+body:P('Costruire le regole della classe in assemblea, così che gli alunni le sentano proprie.',['Assemblea in cerchio','Cartellone delle regole firmato da tutti'],[['Proposte','30 min','Ogni gruppo propone tre regole'],['Sintesi','30 min','Si votano e si scrivono sul cartellone']])},
+{id:9,tipo:'Percorso',titolo:'Modello – Percorso',vis:'scuola',meta:M(0,'','','','',''),kw:[],links:[],str:[],pub:false,tpl:true,credits:'',likes:[],comm:[],body:P('…',['…'],[['…','…','…']])},
+{id:10,tipo:'IpU',titolo:'Modello – IpU',vis:'scuola',meta:M(0,'','','','',''),kw:[],links:[],str:[],pub:false,tpl:true,credits:'',likes:[],comm:[],body:I('…',['…','…'])}],
+news:[
+{id:1,titolo:'Spinta gentile: cominciare dal tavolo',data:'2026-12-10',testo:'Questa settimana proviamo a cambiare una sola cosa: la disposizione dei banchi. Nel catalogo trovate il Percorso sul tavolo a isole e l’IpU della clessidra.',link:'',dest:'tutti',pub:true,notif:true,letti:['m.rossi']},
+{id:2,titolo:'Un consiglio di lettura per le vacanze',data:'2026-12-15',testo:'Durante le vacanze vi proponiamo una lettura sulla differenziazione dell’apprendimento: la scheda completa sarà disponibile a gennaio.',link:'',dest:'tutti',pub:true,notif:true,letti:[]},
+{id:3,titolo:'Incontro dei formatori a gennaio',data:'2026-12-16',testo:'I formatori sono invitati all’incontro online di metà gennaio per presentare il nuovo percorso di avvio.',link:'',dest:'formazione',pub:true,notif:true,letti:[]},
+{id:4,titolo:'Novità del catalogo (bozza)',data:'2026-12-18',testo:'Testo in preparazione.',link:'',dest:'tutti',pub:false,notif:false,letti:[]}],
+pagine:{
+glossario:'<h2>Glossario</h2><p><b>Percorso</b> – Esperienza documentata e insieme coerente di attività orientate alla differenziazione dell’apprendimento.</p><p><b>IpU – Istruzioni per l’Uso</b> – Procedura condivisa per svolgere un’attività o utilizzare uno Strumento, favorendo autonomia e responsabilità.</p><p><b>Strumento</b> – Risorsa di apprendimento, gestione o cancelleria, descritta da uno o più PDF.</p><p><b>Spinte gentili</b> – Le news della rete con consigli, letture e novità.</p>',
+competenze:'<h2>Competenze degli insegnanti Senza Zaino</h2><p>Pagina informativa statica: il testo definitivo sarà fornito dalla Rete e aggiornabile dalla redazione.</p><ul><li>Organizzare l’ambiente di apprendimento</li><li>Differenziare le attività</li><li>Promuovere autonomia e responsabilità</li><li>Lavorare in comunità di pratica</li></ul>'}
+}}
+
+let S,me=null,F={q:'',kw:'',tipo:''},regMsg='',loginErr='';
+function migrate(s){const d=seed();for(const k in d)if(!(k in s))s[k]=d[k];
+ for(const x of d.schools){const y=s.schools.find(z=>z.id===x.id);if(!y)s.schools.push(x);else for(const k in x)if(!(k in y))y[k]=x[k]}
+ for(const x of d.users){const y=s.users.find(z=>z.u===x.u);if(!y)s.users.push(x);else for(const k in x)if(!(k in y))y[k]=x[k]}
+ return s}
+const load=()=>{try{const t=localStorage.getItem(K);if(t)return migrate(JSON.parse(t))}catch(e){}return seed()};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S));localStorage.setItem(KM,me||'')}catch(e){}};
+const U=()=>S.users.find(x=>x.u===me);
+const R=()=>U()?.ruolo;
+const canForm=()=>['formatore','redazione','admin'].includes(R());
+const isEd=()=>['redazione','admin'].includes(R());
+const isAdm=()=>R()==='admin';
+const sch=id=>S.schede.find(x=>x.id==id);
+const school=id=>S.schools.find(x=>x.id==id);
+const vis=s=>s&&s.pub&&!s.tpl&&(s.vis==='scuola'||canForm());
+const newsVis=()=>S.news.filter(n=>n.pub&&(n.dest==='tutti'||canForm()));
+const unread=()=>newsVis().filter(n=>n.notif&&!n.letti.includes(me));
+const nid=()=>++S.seq;
+const toast=t=>{const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>e.classList.remove('on'),2600)};
+const modal=h=>{$('#modalin').innerHTML=h+'<div class="row" style="justify-content:flex-end;margin-top:16px"><button data-act="close">Chiudi</button></div>';$('#modal').classList.add('on')};
+const go=h=>{if(location.hash==='#'+h)render();else location.hash=h};
+const route=()=>{const h=location.hash.slice(1)||'home';const m=h.match(/^(.*?)-(\d+)$/);return m?[m[1],+m[2]]:[h,null]};
+const tipoCls=t=>t==='IpU'?'tipo ipu':'tipo';
+const metaTags=s=>S.dims.filter(d=>d.tipi.includes(s.tipo)&&s.meta[d.k]).map(d=>`<span class="tag">${esc(s.meta[d.k])}</span>`).join('');
+
+const V={};
+const IC={
+home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>',
+star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3l-5.5 2.9 1-6.2L3 9.6l6.2-.9z"/>',
+bell:'<path d="M6 16v-5a6 6 0 1 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.2c3 .2 5.5 2.6 5.5 5.8"/>',
+menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',
+search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
+file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>',
+school:'<path d="M3 10l9-5 9 5-9 5z"/><path d="M7 12.5V17c3 2 7 2 10 0v-4.5"/>',
+gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9 7 7M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',
+chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+out:'<path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4M6 12h10"/>',
+help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14"/><path d="M12 17.5v.01"/>',
+chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+reset:'<path d="M4 4v6h6"/><path d="M5.5 15a7 7 0 1 0 1.6-7.3L4 10"/>',
+leaf:'<path d="M5 19c0-9 6-14 15-14 0 9-5 15-14 15"/><path d="M5 19l7-7"/>'};
+const ico=(k,s=24)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[k]||''}</svg>`;
+const isOn=(x,v)=>v===x||(x==='catalogo'&&v==='scheda')||(x==='news'&&v==='newsd')||(x==='rete'&&RV.includes(v))||(x==='bo-schede'&&(v.startsWith('bo')||v==='edit'||v==='newsedit'));
+const initials=u=>((u.nome[0]||'')+(u.cognome[0]||'')).toUpperCase();
+function render(){
+ const [v,id]=route();
+ const u=U();
+ let main='',ok=u&&u.stato==='approvato';
+ if(!u)main=vLogin();
+ else if(!ok)main=vWait(u);
+ else main=(V[v]||V.home)(id);
+ const full=ok&&(v==='home'||!V[v]);
+ const n=ok?unread().length:0;
+ const top=[['home','Home','home'],['catalogo','Catalogo','book'],['preferiti','Preferiti','star'],['news','Novità','bell',n],['rete','Rete','people']];
+ const nav=ok?`<nav class="mainnav" aria-label="Menu principale">${top.map(l=>`<a href="#${l[0]}" class="${isOn(l[0],v)?'on':''}">${ico(l[2],20)}${l[1]}${l[3]?`<span class="badge">${l[3]}</span>`:''}</a>`).join('')}</nav><button class="userchip" data-act="more" aria-label="Apri il menu: altre voci e account">${esc(initials(u))}</button>`:'';
+ const tab=ok?`<nav class="tabbar" aria-label="Menu">${top.slice(0,4).map(l=>`<a href="#${l[0]}" class="${isOn(l[0],v)?'on':''}">${ico(l[2],26)}<span>${l[1]}</span>${l[3]?`<span class="badge">${l[3]}</span>`:''}</a>`).join('')}<button data-act="more">${ico('menu',26)}<span>Altro</span></button></nav>`:'';
+ $('#modal').classList.remove('on');
+ $('#app').innerHTML=demoBar()+`<header class="top"><div class="wrap hd"><a class="brand" href="#home"><span class="dot">${ico('leaf',22)}</span><span>Percorsi<br><b>Senza Zaino</b></span></a>${nav}</div></header><main>${full?main:`<div class="wrap">${main}</div>`}</main><footer><div class="wrap">Prototipo dimostrativo di una piattaforma per una rete di scuole. Contenuti, scuole e persone sono di fantasia. Download, email e PDF sono simulati.</div></footer>${tab}`;
+ window.scrollTo(0,0);
+}
+function demoBar(){
+ const opts=[['m.rossi','Docente'],['l.bianchi','Formatore'],['c.riva','Formatrice GFF'],['a.verdi','Referente scolastico'],['f.marino','Referente Scuola Polo'],['g.neri','Redazione'],['elab','Amministrazione e-Lab'],['s.gallo','Docente in attesa di approvazione']];
+ return `<div class="demo"><div class="wrap"><span class="pill">Prototipo</span><label for="rolesel">Guarda come</label><select id="rolesel"><option value="">non autenticato</option>${opts.map(o=>`<option value="${o[0]}" ${me===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select><a href="#guida">Guida alle funzioni</a></div></div>`;
+}
+function moreSheet(){
+ const u=U(),L=[['rete','Rete e formazione','people'],['modelli','Modelli da scaricare','file'],['glossario','Glossario','book'],['competenze','Competenze','school']];
+ if(R()==='referente')L.push(['scuola','La mia scuola','school']);
+ if(isEd())L.push(['bo-schede','Gestione contenuti','gear']);
+ L.push(['account','Il mio account','user'],['guida','Guida alle funzioni','help']);
+ modal(`<div class="sheet-user"><span class="userchip" style="display:grid;place-items:center">${esc(initials(u))}</span><span><b>${esc(u.nome)} ${esc(u.cognome)}</b><br><span class="small mut">${RUOLI[u.ruolo]} · ${esc(school(u.scuola)?.nome)}</span></span></div><div class="sheet">${L.map(l=>`<a href="#${l[0]}">${ico(l[2],26)}<span>${l[1]}</span></a>`).join('')}<button data-act="reset">${ico('reset',26)}<span>Ripristina dati demo</span></button><button data-act="logout">${ico('out',26)}<span>Esci</span></button></div>`);
+}
+
+/* ---------- home ---------- */
+V.home=()=>{const u=U(),h=new Date().getHours(),sal=h<13?'Buongiorno':h<18?'Buon pomeriggio':'Buonasera',n=unread();
+ const T=[['catalogo','Cerca un percorso','Attività per età, materia e argomento','search'],['preferiti','I miei preferiti',`${u.pref.length} schede salvate`,'star'],['news','Novità',n.length?`${n.length} da leggere`:'Le Spinte gentili della rete','bell'],['modelli','Modelli da scaricare','File vuoti da compilare','file']];
+ if(R()==='formatore')T.push(['formatori','Le mie formazioni','Agenda, presenze e attestati','cal'],['visite','Le mie visite','Schede di osservazione','school']);
+ if(R()==='referente')T.push(['richieste','Chiedi una formazione','Per la tua scuola','people'],['scuola','La mia scuola','Approva i colleghi','school']);
+ if(R()==='polo'||isAdm())T.push(['richieste','Assegna le formazioni','Richieste delle scuole','people'],['cruscotto','Cruscotto della rete','Scuole, formazioni e visite','chart']);
+ if(isEd())T.push(['bo-schede','Gestisci i contenuti','Schede, news e pagine','gear']);
+ T.push(['assistente','Fai una domanda','Risposte dai materiali della rete','chat']);
+ const top=S.schede.filter(vis).sort((a,b)=>b.likes.length-a.likes.length).slice(0,4),nv=newsVis().sort((a,b)=>b.data.localeCompare(a.data)).slice(0,3);
+ return `<section class="hero"><div class="wrap"><p class="kick">${sal}, ${esc(u.nome)}</p><h1>Cosa vuoi <span class="ul">fare oggi?</span></h1></div><svg class="wave" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 38C240 6 480 4 720 30s480 30 720-6V60H0z" fill="var(--bg)"/></svg></section>
+ <div class="wrap"><div class="tiles">${T.map(t=>`<a class="tile" href="#${t[0]}"><span class="tic">${ico(t[3],28)}</span><b>${t[1]}</b><span>${t[2]}</span></a>`).join('')}</div>
+ <div class="two" style="margin-top:36px"><div><h2>I più utili secondo i colleghi</h2><div class="list">${top.map(s=>`<a href="#scheda-${s.id}"><span class="tic">${ico(s.tipo==='IpU'?'file':'book',22)}</span><span><b>${esc(s.titolo)}</b><small>${s.tipo==='IpU'?'Istruzioni per l’Uso':'Percorso'} · ${s.likes.length} «Mi è stato utile»</small></span></a>`).join('')}</div></div>
+ <div><h2>Ultime novità</h2><div class="list">${nv.map(x=>`<a href="#newsd-${x.id}"><span class="tic">${ico('bell',22)}</span><span><b>${esc(x.titolo)}</b><small>${fmt(x.data)}${x.letti.includes(me)?'':' · da leggere'}</small></span></a>`).join('')}</div></div></div></div>`};
+
+/* ---------- accesso (F01) ---------- */
+function vLogin(){
+ return `<div class="login"><h1>Accedi al catalogo</h1><p class="mut">Catalogo riservato ai docenti e ai formatori della Rete Senza Zaino.</p>
+ <div class="box"><h3>Accedi</h3><form id="flogin"><label for="lu">Username</label><input id="lu" autocomplete="username"><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password">${loginErr?`<p style="color:var(--err)">${esc(loginErr)}</p>`:''}<div class="row" style="margin-top:12px"><button class="p">Accedi</button><button type="button" data-act="recover">Password dimenticata?</button></div></form>
+ <p class="small mut" style="margin-top:14px">Account demo (password qualsiasi):</p><div class="demoacc">${['m.rossi','l.bianchi','a.verdi','g.neri','elab'].map(x=>`<button data-act="as" data-u="${x}">${x}</button>`).join('')}</div></div>
+ <div class="box"><h3>Registrati</h3><p class="small mut">Dopo la registrazione l’account resta in attesa: lo approva il referente della tua scuola oppure e-Lab. Codici scuola demo: SZ-NO01, SZ-4821, SZ-7305.</p><form id="freg"><label for="rc">Codice scuola</label><input id="rc"><label for="ru">Username</label><input id="ru"><div class="row"><div style="flex:1"><label for="rn">Nome</label><input id="rn"></div><div style="flex:1"><label for="rg">Cognome</label><input id="rg"></div></div><label for="re">Email</label><input id="re" type="email"><label for="rp">Password</label><input id="rp" type="password"><div style="margin-top:12px"><button class="p">Registrati</button></div>${regMsg?`<p class="note">${regMsg}</p>`:''}</form></div></div>`;
+}
+function vWait(u){return `<div class="login"><h1>Account in attesa</h1><div class="note">Ciao ${esc(u.nome)}, la tua registrazione presso <b>${esc(school(u.scuola)?.nome)}</b> è in attesa di approvazione da parte del referente della scuola o di e-Lab. Finché non è approvata non puoi vedere il catalogo.</div><button data-act="logout">Esci</button></div>`}
+
+/* ---------- catalogo, ricerca e filtri (F10, F11) ---------- */
+V.catalogo=()=>{
+ const dims=S.dims.filter(d=>!F.tipo||d.tipi.includes(F.tipo));
+ const n=unread(),act=(F.kw?1:0)+S.dims.filter(d=>F[d.k]).length;
+ return `${n.length?`<div class="newsbar"><span>${ico('bell',20)} <b>${n.length} ${n.length>1?'novità da leggere':'novità da leggere'}</b></span><a href="#news" style="font-weight:600">Leggi</a></div>`:''}
+ <h1>Catalogo dei Percorsi</h1><p class="mut" style="margin:0">Percorsi di differenziazione dell’apprendimento, Istruzioni per l’Uso e Strumenti della rete.</p>
+ <div class="search">${ico('search',22)}<input id="fq" value="${esc(F.q)}" placeholder="Cerca un titolo, per esempio «clessidra»" aria-label="Cerca nei titoli"></div>
+ <div class="tabs" role="tablist" style="margin-bottom:14px">${[['','Tutto'],['Percorso','Percorsi'],['IpU','Istruzioni per l’Uso']].map(t=>`<button data-act="tipo" data-t="${t[0]}" class="${F.tipo===t[0]?'on':''}">${t[1]}</button>`).join('')}</div>
+ <details class="filt" ${act?'open':''}><summary>Filtra per età, materia, argomento${act?` · ${act} attivi`:''}</summary><div class="filters"><div><label for="fkw">Parola chiave esatta</label><input id="fkw" value="${esc(F.kw)}" placeholder="es. autocorrezione"></div>
+ ${dims.map(d=>`<div><label for="f_${d.k}">${esc(d.n)}</label><select id="f_${d.k}" data-dim="${d.k}"><option value="">Tutte</option>${d.v.map(x=>`<option ${F[d.k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}
+ <div style="align-self:end"><button data-act="clearf" style="width:100%">Azzera filtri</button></div></div></details>
+ <div id="results">${results()}</div>`;
+};
+function results(){
+ const kw=F.kw.trim().toLowerCase(),q=F.q.trim().toLowerCase();
+ const L=S.schede.filter(vis).filter(s=>!F.tipo||s.tipo===F.tipo).filter(s=>!q||s.titolo.toLowerCase().includes(q)).filter(s=>!kw||s.kw.some(k=>k.trim().toLowerCase()===kw)).filter(s=>S.dims.every(d=>!F[d.k]||(d.tipi.includes(s.tipo)&&s.meta[d.k]===F[d.k])));
+ if(!L.length)return `<p class="mut">Nessun risultato. La ricerca per parola chiave confronta il valore completo (es. «autocorrezione», non «autocorr»).</p>`;
+ return `<p class="small mut">${L.length} risultati</p><div class="grid">${L.map(card).join('')}</div>`;
+}
+const card=s=>{const fav=U().pref.includes(s.id);return `<a class="card" href="#scheda-${s.id}"><span class="${tipoCls(s.tipo)}">${s.tipo==='IpU'?'IpU – Istruzioni per l’Uso':'Percorso'}${s.vis==='formazione'?' · Formazione':''}</span><h3 style="margin:0">${esc(s.titolo)}</h3><div>${metaTags(s)}</div><span class="small mut" style="margin-top:auto">${s.likes.length} «Mi è stato utile» · ${s.comm.length} commenti${fav?' · ★ nei preferiti':''}</span></a>`};
+
+/* ---------- dettaglio (F12–F17) ---------- */
+V.scheda=id=>{
+ const s=sch(id);
+ const preview=s&&isEd()&&!vis(s)&&!s.tpl;
+ if(!s||(!vis(s)&&!preview))return `<h1>Contenuto non disponibile</h1><p>La scheda non esiste, non è pubblicata oppure il tuo profilo non è autorizzato a vederla.</p><a href="#catalogo">Torna al catalogo</a>`;
+ const u=U(),fav=u.pref.includes(s.id),liked=s.likes.includes(me);
+ const links=s.links.map(sch).filter(vis);
+ const strs=s.str.map(i=>S.strumenti.find(x=>x.id===i)).filter(Boolean);
+ return `<p><a href="#catalogo">← Catalogo</a></p>${preview?`<div class="note"><b>Anteprima redazione:</b> questa scheda non è pubblicata e i docenti non la vedono.</div>`:''}
+ <span class="${tipoCls(s.tipo)}">${s.tipo==='IpU'?'IpU – Istruzioni per l’Uso':'Percorso'}${s.vis==='formazione'?' · contenuto per la formazione':''}</span><h1>${esc(s.titolo)}</h1>
+ <div class="row" style="margin-bottom:18px"><button data-act="fav" data-id="${s.id}" class="${fav?'a':''}">${ico('star',20)} ${fav?'Nei preferiti':'Aggiungi ai preferiti'}</button><button data-act="like" data-id="${s.id}" class="${liked?'p':''}">${ico('leaf',20)} Mi è stato utile · ${s.likes.length}</button><button data-act="perma" data-id="${s.id}">${ico('chat',20)} Copia link</button><button data-act="pdf" data-id="${s.id}">${ico('file',20)} Esporta in PDF</button></div>
+ <div class="two"><div><div class="body">${s.body}</div>
+ <h2 style="margin-top:28px">Commenti (${s.comm.length})</h2>${s.comm.map(c=>{const a=S.users.find(x=>x.u===c.u);return `<div class="comment"><b>${esc(a?a.nome+' '+a.cognome:c.u)}</b> <span class="small mut">${fmt(c.d)}</span><p style="margin:4px 0">${esc(c.t)}</p>${isEd()?`<button class="x small" data-act="delc" data-id="${s.id}" data-c="${c.id}">Rimuovi (redazione)</button>`:''}</div>`}).join('')||'<p class="mut">Ancora nessun commento.</p>'}
+ <label for="ctext">Lascia un commento</label><textarea id="ctext" rows="3"></textarea><div style="margin-top:8px"><button class="p" data-act="addc" data-id="${s.id}">Pubblica commento</button></div></div>
+ <aside><div class="box"><h3>Classificazione</h3>${S.dims.filter(d=>d.tipi.includes(s.tipo)&&s.meta[d.k]).map(d=>`<div class="small"><span class="mut">${esc(d.n)}:</span> <b>${esc(s.meta[d.k])}</b></div>`).join('')}<div style="margin-top:10px">${s.kw.map(k=>`<span class="tag"># ${esc(k)}</span>`).join('')}</div></div>
+ ${strs.length?`<div class="box"><h3>Strumenti</h3>${strs.map(t=>`<p style="margin:10px 0 4px"><b>${esc(t.titolo)}</b> <span class="small mut">· ${esc(t.tipo)}</span></p>${t.files.map(f=>S.pdfs.find(p=>p.id===f)).filter(Boolean).map(p=>`<div class="row small" style="justify-content:space-between"><span>${esc(p.nome)}</span><button data-act="dl" data-n="${esc(p.nome)}" style="min-height:32px;padding:2px 10px">Scarica</button></div>`).join('')}`).join('')}</div>`:''}
+ ${links.length?`<div class="box"><h3>Contenuti collegati</h3>${links.map(l=>`<p style="margin:6px 0"><span class="${tipoCls(l.tipo)}">${l.tipo}</span><br><a href="#scheda-${l.id}">${esc(l.titolo)}</a></p>`).join('')}</div>`:''}
+ <div class="box"><h3>Credits</h3><p class="small" style="margin:0">${esc(s.credits)||'—'}</p></div></aside></div>`;
+};
+function pdfPreview(s){
+ const strs=s.str.map(i=>S.strumenti.find(x=>x.id===i)).filter(Boolean);
+ modal(`<h2>Esportazione in PDF</h2><p class="small mut">Anteprima del modello PDF comune. Nel prototipo il file non viene scaricato.</p><div class="paper"><div class="hd"><span>Rete Senza Zaino · Catalogo dei Percorsi</span><span>${s.tipo}</span></div><h1 style="font-size:24px">${esc(s.titolo)}</h1><p style="font-size:12px;color:#55606e">${S.dims.filter(d=>d.tipi.includes(s.tipo)&&s.meta[d.k]).map(d=>esc(d.n)+': '+esc(s.meta[d.k])).join(' · ')}</p><div class="body">${s.body}</div>${strs.length?`<h3>Strumenti di riferimento</h3><ul>${strs.map(t=>`<li>${esc(t.titolo)}</li>`).join('')}</ul>`:''}<p style="font-size:12px;color:#55606e;border-top:1px solid #ccd;padding-top:8px;margin-top:18px">Credits: ${esc(s.credits)} · Esportato il ${fmt(today())}</p></div><div class="row" style="margin-top:14px"><button class="p" data-act="dl" data-n="${esc(s.titolo)}.pdf">Scarica PDF</button></div>`);
+}
+
+/* ---------- preferiti (F14) ---------- */
+V.preferiti=()=>{const L=U().pref.map(sch).filter(vis);return `<h1>I miei preferiti</h1><p class="mut">Un unico elenco legato al tuo account, disponibile su tutti i dispositivi.</p>${L.length?`<div class="grid">${L.map(card).join('')}</div>`:'<p>Non hai ancora salvato schede.</p>'}`};
+
+/* ---------- news e notifiche (F19, F20) ---------- */
+V.news=()=>{const L=newsVis().sort((a,b)=>b.data.localeCompare(a.data));return `<h1>Spinte gentili</h1><p class="mut">Articoli, consigli di lettura e notizie sulla differenziazione dell’apprendimento.</p><div class="grid">${L.map(n=>`<a class="card" href="#newsd-${n.id}">${n.letti.includes(me)?'':'<span class="badge" style="align-self:flex-start;margin:0">Nuova</span>'}<span class="small mut">${fmt(n.data)}${n.dest==='formazione'?' · per i formatori':''}</span><h3 style="margin:0">${esc(n.titolo)}</h3><span class="small">${esc(n.testo.slice(0,110))}…</span></a>`).join('')}</div>`};
+V.newsd=id=>{const n=newsVis().find(x=>x.id===id);if(!n)return '<h1>News non disponibile</h1><a href="#news">Torna alle news</a>';if(!n.letti.includes(me)){n.letti.push(me);save();}
+ return `<p><a href="#news">← Spinte gentili</a></p><span class="small mut">${fmt(n.data)}</span><h1>${esc(n.titolo)}</h1>${n.img?`<img src="${esc(n.img)}" alt="" style="max-width:100%;border-radius:14px;margin-bottom:12px">`:''}<p style="max-width:70ch;font-size:17px">${esc(n.testo)}</p>${n.link?`<p><a href="${esc(n.link)}" target="_blank" rel="noopener">Approfondisci sul sito di origine</a></p>`:''}`};
+
+/* ---------- modelli vuoti (F18) e pagine (F21, F22) ---------- */
+V.modelli=()=>`<h1>Modelli vuoti</h1><p class="mut">File ODT preparati dalla redazione: si scaricano e si compilano fuori dall’app.</p><div class="box">${S.modelli.map(m=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(m.nome)}</b> <span class="small mut">${m.kb} KB</span></span><button data-act="dl" data-n="${esc(m.nome)}">Scarica</button></div>`).join('')}</div>`;
+V.glossario=()=>`<div class="body" style="max-width:72ch">${S.pagine.glossario}</div>`;
+V.competenze=()=>`<div class="body" style="max-width:72ch">${S.pagine.competenze}</div>`;
+
+/* ---------- account (F01, A02) ---------- */
+V.account=()=>{const u=U();return `<h1>Il mio account</h1><div class="box" style="max-width:620px"><p><span class="mut">Username (stabile, non modificabile):</span> <b>${esc(u.u)}</b></p><p><span class="mut">Nome:</span> ${esc(u.nome)} ${esc(u.cognome)}</p><p><span class="mut">Scuola:</span> ${esc(school(u.scuola)?.nome)}</p><p><span class="mut">Profilo:</span> ${RUOLI[u.ruolo]}</p><p><span class="mut">Email:</span> <b>${esc(u.email)}</b></p>
+ <label for="newmail">Cambia email (resta lo stesso account)</label><input id="newmail" type="email" placeholder="nuovo indirizzo"><div class="row" style="margin-top:10px"><button class="p" data-act="mail">Invia link di verifica</button>${u.pendMail?`<button data-act="mailok">Simula clic sul link inviato a ${esc(u.pendMail)}</button>`:''}</div>
+ <p class="small mut" style="margin-top:14px">Il cambio di scuola si chiede all’amministrazione e-Lab: preferiti e commenti restano associati all’account.</p></div>`};
+
+/* ---------- referente (F02) ---------- */
+V.scuola=()=>{if(R()!=='referente')return '<p>Sezione riservata ai referenti.</p>';const u=U();const L=S.users.filter(x=>x.scuola===u.scuola&&x.u!==me);
+ return `<h1>La mia scuola</h1><p class="mut">${esc(school(u.scuola).nome)} · codice ${esc(school(u.scuola).codice)}. Approvi e gestisci i docenti della tua scuola; non puoi assegnare privilegi superiori.</p><div class="scroll"><table class="t stack"><thead><tr><th>Utente</th><th>Email</th><th>Profilo</th><th>Stato</th><th>Azioni</th></tr></thead><tbody>${L.map(x=>`<tr><td><b>${esc(x.nome)} ${esc(x.cognome)}</b><br><span class="small mut">${esc(x.u)}</span></td><td>${esc(x.email)}</td><td>${RUOLI[x.ruolo]}</td><td>${stB(x.stato)}</td><td>${x.stato==='attesa'?`<button class="p" data-act="appr" data-u="${x.u}">Approva</button> <button class="x" data-act="rej" data-u="${x.u}">Rifiuta</button>`:x.stato==='approvato'?`<button data-act="dis" data-u="${x.u}">Disabilita</button>`:`<button data-act="appr" data-u="${x.u}">Riabilita</button>`}</td></tr>`).join('')}</tbody></table></div>`};
+const stB=s=>`<span class="st ${s==='approvato'?'ok':s==='attesa'?'wa':'no'}">${STATI[s]}</span>`;
+
+/* ---------- backoffice ---------- */
+function bo(cur,inner){
+ const L=[['bo-schede','Percorsi e IpU'],['bo-strumenti','Strumenti e PDF'],['bo-modelli','Modelli ODT'],['bo-class','Classificazioni'],['bo-news','News'],['bo-pagine','Pagine informative'],['bo-commenti','Commenti']];
+ if(isAdm())L.push(['bo-scuole','Scuole'],['bo-utenti','Utenti e ruoli']);
+ if(!isEd())return '<p>Backoffice riservato a redazione e amministrazione.</p>';
+ return `<div class="bo"><aside><p class="small mut" style="margin:0 12px 6px">Backoffice · ottimizzato per desktop</p>${L.map(l=>`<a href="#${l[0]}" class="${cur===l[0]?'on':''}">${l[1]}</a>`).join('')}</aside><section>${inner}</section></div>`;
+}
+V['bo-schede']=()=>bo('bo-schede',`<div class="hero2"><h1>Percorsi e IpU</h1><div class="row"><button class="p" data-act="new">Nuova scheda</button><button class="a" data-act="fromtpl">Nuova da template</button></div></div>
+ <p class="small mut">Le nuove schede nascono non pubblicate. La pubblicazione si attiva qui dopo la validazione scientifica, che avviene fuori dall’app.</p>
+ <div class="scroll"><table class="t stack"><thead><tr><th>Titolo</th><th>Tipo</th><th>Ambito</th><th>Stato</th><th>Azioni</th></tr></thead><tbody>${S.schede.map(s=>`<tr><td><b>${esc(s.titolo)}</b>${s.tpl?' <span class="st wa">Template</span>':''}</td><td>${s.tipo}</td><td>${s.vis==='formazione'?'Formazione':'Scuola'}</td><td>${s.pub?'<span class="st ok">Pubblicata</span>':'<span class="st no">Non pubblicata</span>'}</td><td><a href="#edit-${s.id}">Modifica</a>${s.tpl?'':` · <button data-act="pub" data-id="${s.id}" style="min-height:32px;padding:2px 10px">${s.pub?'Ritira':'Pubblica'}</button>`}${!s.tpl?` · <a href="#scheda-${s.id}">Vedi</a>`:''}</td></tr>`).join('')}</tbody></table></div>`);
+V.edit=id=>{
+ const s=sch(id);if(!s||!isEd())return '<p>Scheda non trovata.</p>';
+ const dims=S.dims.filter(d=>d.tipi.includes(s.tipo));
+ return bo('bo-schede',`<p><a href="#bo-schede">← Elenco schede</a></p><h1>${s.tpl?'Template: ':''}${esc(s.titolo)}</h1>
+ <div class="row"><div style="flex:2 1 300px"><label for="e_t">Titolo</label><input id="e_t" value="${esc(s.titolo)}"></div><div style="flex:1 1 150px"><label for="e_tipo">Tipologia</label><select id="e_tipo">${['Percorso','IpU'].map(x=>`<option ${s.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div><div style="flex:1 1 150px"><label for="e_vis">Ambito di visibilità</label><select id="e_vis"><option value="scuola" ${s.vis==='scuola'?'selected':''}>Scuola</option><option value="formazione" ${s.vis==='formazione'?'selected':''}>Formazione</option></select></div></div>
+ <h3 style="margin-top:18px">Classificazione</h3><div class="filters" style="margin-top:0">${dims.map(d=>`<div><label for="e_${d.k}">${esc(d.n)}</label><select id="e_${d.k}"><option value="">—</option>${d.v.map(x=>`<option ${s.meta[d.k]===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div>`).join('')}<div><label for="e_kw">Parole chiave (separate da virgola)</label><input id="e_kw" value="${esc(s.kw.join(', '))}"></div></div>
+ <h3>Contenuto</h3><div class="tb"><button data-cmd="h2">Titolo sezione</button><button data-cmd="p">Paragrafo</button><button data-cmd="bold"><b>G</b></button><button data-cmd="italic"><i>C</i></button><button data-cmd="insertUnorderedList">Elenco</button><button data-cmd="insertOrderedList">Elenco num.</button><button data-cmd="table">Tabella</button><button data-cmd="link">Link</button><label class="inl" style="margin:0;font-weight:400"><span>Immagine</span><input type="file" accept="image/*" id="e_img" style="width:150px;padding:4px"></label></div><div class="ed body" id="e_body" contenteditable="true">${s.body}</div>
+ <h3 style="margin-top:18px">Strumenti associati</h3><div class="checks">${S.strumenti.map(t=>`<label><input type="checkbox" class="e_str" value="${t.id}" ${s.str.includes(t.id)?'checked':''}> ${esc(t.titolo)} <span class="small mut">(${t.files.length} PDF)</span></label>`).join('')}</div>
+ <h3 style="margin-top:18px">Contenuti collegati</h3><div class="checks">${S.schede.filter(x=>x.id!==s.id&&!x.tpl).map(x=>`<label><input type="checkbox" class="e_lnk" value="${x.id}" ${s.links.includes(x.id)?'checked':''}> ${esc(x.titolo)}</label>`).join('')}</div>
+ <label for="e_cr">Credits (persone e scuole che hanno contribuito)</label><textarea id="e_cr" rows="2">${esc(s.credits)}</textarea>
+ <div class="row" style="margin-top:16px"><label class="inl"><input type="checkbox" id="e_tpl" ${s.tpl?'checked':''}> Usa come template redazionale</label><label class="inl"><input type="checkbox" id="e_pub" ${s.pub?'checked':''}> Pubblicato</label></div>
+ <div class="row" style="margin-top:16px"><button class="p" data-act="saves" data-id="${s.id}">Salva</button>${!s.tpl?`<a href="#scheda-${s.id}">Anteprima</a>`:''}</div>`);
+};
+V['bo-strumenti']=()=>bo('bo-strumenti',`<h1>Strumenti e archivio PDF</h1><p class="small mut">Ogni PDF si carica una volta e si associa a uno o più Strumenti; uno Strumento si riusa in più Percorsi. Le tipologie definitive saranno fornite dalla Rete.</p>
+ <div class="two"><div><div class="hero2"><h2>Strumenti</h2><button class="p" data-act="newstr">Nuovo Strumento</button></div>${S.strumenti.map(t=>`<div class="box"><div class="row"><div style="flex:2 1 220px"><label for="st_${t.id}">Titolo</label><input id="st_${t.id}" data-str="${t.id}" data-f="titolo" value="${esc(t.titolo)}"></div><div style="flex:1 1 140px"><label for="sy_${t.id}">Tipologia</label><select id="sy_${t.id}" data-str="${t.id}" data-f="tipo">${S.strTipi.map(x=>`<option ${t.tipo===x?'selected':''}>${esc(x)}</option>`).join('')}</select></div></div><label>File PDF associati</label><div class="checks">${S.pdfs.map(p=>`<label><input type="checkbox" data-strf="${t.id}" value="${p.id}" ${t.files.includes(p.id)?'checked':''}> ${esc(p.nome)}</label>`).join('')}</div><p class="small mut" style="margin:6px 0 0">Usato in ${S.schede.filter(s=>s.str.includes(t.id)).length} schede</p></div>`).join('')}</div>
+ <div><h2>Archivio PDF</h2><div class="box"><label for="pdfup">Carica PDF</label><input type="file" id="pdfup" accept="application/pdf"></div>${S.pdfs.map(p=>`<div class="small" style="padding:6px 0;border-bottom:1px solid var(--line)"><b>${esc(p.nome)}</b><br><span class="mut">${p.kb} KB · in ${S.strumenti.filter(t=>t.files.includes(p.id)).length} Strumenti</span></div>`).join('')}</div></div>`);
+V['bo-modelli']=()=>bo('bo-modelli',`<h1>Modelli vuoti ODT</h1><p class="small mut">Area distinta dall’archivio PDF: i docenti scaricano questi file e li compilano fuori dall’app.</p><div class="box"><label for="odtup">Carica modello ODT</label><input type="file" id="odtup" accept=".odt"></div>${S.modelli.map(m=>`<div class="row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)"><span><b>${esc(m.nome)}</b> <span class="small mut">${m.kb} KB</span></span><button class="x" data-act="delodt" data-id="${m.id}">Rimuovi</button></div>`).join('')}`);
+V['bo-class']=()=>bo('bo-class',`<h1>Classificazioni</h1><p class="small mut">Dimensioni e valori configurabili, con applicabilità per tipologia. Una sola scelta per dimensione; niente gerarchie né nuovi tipi di campo.</p>
+ ${S.dims.map((d,i)=>`<div class="box"><h3>${esc(d.n)}</h3><div>${d.v.map((x,j)=>`<span class="chip">${esc(x)}<button data-act="delv" data-d="${i}" data-j="${j}" aria-label="Rimuovi ${esc(x)}">×</button></span>`).join('')}</div><div class="row" style="margin-top:8px"><input id="nv_${i}" placeholder="Nuovo valore" style="max-width:260px"><button data-act="addv" data-d="${i}">Aggiungi</button><span class="small mut">Si applica a:</span>${['Percorso','IpU'].map(t=>`<label class="inl" style="margin:0;font-weight:400"><input type="checkbox" data-app="${i}" value="${t}" ${d.tipi.includes(t)?'checked':''}> ${t}</label>`).join('')}</div></div>`).join('')}
+ <div class="box"><h3>Tipologie di Strumenti</h3><div>${S.strTipi.map((x,j)=>`<span class="chip">${esc(x)}<button data-act="delst" data-j="${j}" aria-label="Rimuovi">×</button></span>`).join('')}</div><div class="row" style="margin-top:8px"><input id="nst" placeholder="Nuova tipologia" style="max-width:260px"><button data-act="addst">Aggiungi</button></div></div>`);
+V['bo-news']=()=>bo('bo-news',`<div class="hero2"><h1>News «Spinte gentili»</h1><button class="p" data-act="newnews">Nuova news</button></div><p class="small mut">Alla prima pubblicazione gli utenti autorizzati ricevono un avviso nell’app. Modificare una news già pubblicata non genera un nuovo avviso.</p>
+ <div class="scroll"><table class="t stack"><thead><tr><th>Titolo</th><th>Data</th><th>Destinatari</th><th>Stato</th><th></th></tr></thead><tbody>${S.news.map(n=>`<tr><td><b>${esc(n.titolo)}</b></td><td>${fmt(n.data)}</td><td>${n.dest==='tutti'?'Tutti':'Solo formazione'}</td><td>${n.pub?'<span class="st ok">Pubblicata</span>':'<span class="st no">Bozza</span>'}</td><td><a href="#newsedit-${n.id}">Modifica</a></td></tr>`).join('')}</tbody></table></div>`);
+V.newsedit=id=>{const n=S.news.find(x=>x.id===id);if(!n)return bo('bo-news','<p>News non trovata.</p>');return bo('bo-news',`<p><a href="#bo-news">← Elenco news</a></p><h1>Modifica news</h1><div style="max-width:720px"><label for="n_t">Titolo</label><input id="n_t" value="${esc(n.titolo)}"><div class="row"><div style="flex:1"><label for="n_d">Data</label><input id="n_d" type="date" value="${esc(n.data)}"></div><div style="flex:1"><label for="n_dest">Destinatari</label><select id="n_dest"><option value="tutti" ${n.dest==='tutti'?'selected':''}>Tutti gli utenti</option><option value="formazione" ${n.dest==='formazione'?'selected':''}>Solo formazione</option></select></div></div><label for="n_x">Testo</label><textarea id="n_x" rows="6">${esc(n.testo)}</textarea><label for="n_img">Immagine</label><input type="file" id="n_img" accept="image/*">${n.img?'<p class="small mut">Immagine presente.</p>':''}<label for="n_l">Link esterno</label><input id="n_l" value="${esc(n.link)}" placeholder="https://"><div class="row" style="margin-top:14px"><label class="inl"><input type="checkbox" id="n_p" ${n.pub?'checked':''}> Pubblicata</label><button class="p" data-act="saven" data-id="${n.id}">Salva</button></div></div>`)};
+V['bo-pagine']=()=>bo('bo-pagine',`<h1>Pagine informative</h1><p class="small mut">Contenuto fornito dalla Rete, aggiornabile dalla redazione.</p>${['glossario','competenze'].map(k=>`<h2>${k==='glossario'?'Glossario':'Competenze'}</h2><div class="tb"><button data-cmd="h2">Titolo</button><button data-cmd="bold"><b>G</b></button><button data-cmd="insertUnorderedList">Elenco</button></div><div class="ed body" id="pg_${k}" contenteditable="true" style="min-height:160px">${S.pagine[k]}</div><div style="margin:10px 0 24px"><button class="p" data-act="savepg" data-k="${k}">Salva ${k}</button></div>`).join('')}`);
+V['bo-commenti']=()=>{const L=S.schede.flatMap(s=>s.comm.map(c=>({s,c})));return bo('bo-commenti',`<h1>Commenti</h1><p class="small mut">La redazione può rimuovere i contributi inappropriati.</p>${L.length?L.map(({s,c})=>`<div class="comment"><span class="small mut">${fmt(c.d)} · su </span><a href="#scheda-${s.id}">${esc(s.titolo)}</a><p style="margin:4px 0"><b>${esc(c.u)}</b>: ${esc(c.t)}</p><button class="x" data-act="delc" data-id="${s.id}" data-c="${c.id}">Rimuovi</button></div>`).join(''):'<p>Nessun commento.</p>'}`)};
+V['bo-scuole']=()=>!isAdm()?bo('',''):bo('bo-scuole',`<h1>Scuole</h1><p class="small mut">Il codice univoco è generato dalla piattaforma e modificabile dalla centrale, anche usando il codice meccanografico. I docenti lo usano per registrarsi.</p><div class="scroll"><table class="t stack"><thead><tr><th>Scuola</th><th>Codice univoco</th><th>Cod. meccanografico</th><th>Utenti</th></tr></thead><tbody>${S.schools.map(x=>`<tr><td><input data-sc="${x.id}" data-f="nome" value="${esc(x.nome)}" aria-label="Nome scuola"></td><td><input data-sc="${x.id}" data-f="codice" value="${esc(x.codice)}" aria-label="Codice"></td><td><div class="row" style="flex-wrap:nowrap"><input data-sc="${x.id}" data-f="mecc" value="${esc(x.mecc)}" aria-label="Codice meccanografico"><button data-act="usemecc" data-id="${x.id}" style="white-space:nowrap">Usa come codice</button></div></td><td>${S.users.filter(u=>u.scuola===x.id).length}</td></tr>`).join('')}</tbody></table></div><div class="box" style="margin-top:16px;max-width:620px"><h3>Nuova scuola</h3><label for="ns_n">Nome</label><input id="ns_n"><label for="ns_m">Codice meccanografico (facoltativo)</label><input id="ns_m"><div style="margin-top:10px"><button class="p" data-act="addsc">Aggiungi e genera codice</button></div></div>`);
+V['bo-utenti']=()=>!isAdm()?bo('',''):bo('bo-utenti',`<h1>Utenti e ruoli</h1><p class="small mut">e-Lab gestisce appartenenze, approvazioni, ruoli e cambi di scuola. Il cambio scuola conserva account, preferiti e contributi.</p><div class="scroll"><table class="t stack"><thead><tr><th>Utente</th><th>Scuola</th><th>Profilo</th><th>Stato</th></tr></thead><tbody>${S.users.map(x=>`<tr><td><b>${esc(x.nome)} ${esc(x.cognome)}</b><br><span class="small mut">${esc(x.u)} · ${esc(x.email)}</span></td><td><select data-us="${x.u}" data-f="scuola" aria-label="Scuola">${S.schools.map(s=>`<option value="${s.id}" ${x.scuola===s.id?'selected':''}>${esc(s.nome)}</option>`).join('')}</select></td><td><select data-us="${x.u}" data-f="ruolo" aria-label="Profilo">${Object.entries(RUOLI).map(([k,l])=>`<option value="${k}" ${x.ruolo===k?'selected':''}>${l}</option>`).join('')}</select></td><td><select data-us="${x.u}" data-f="stato" aria-label="Stato">${Object.entries(STATI).map(([k,l])=>`<option value="${k}" ${x.stato===k?'selected':''}>${l}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table></div>`);
+
+/* ---------- moduli aggiuntivi: rete e formazione ---------- */
+const RV=['rete','formatori','richieste','percorso','visite','visita','albo','cruscotto','assistente'];
+const FASI=['In adesione','Avvio','A regime'];
+const VAL={si:'Presente',parziale:'Parziale',no:'Assente'};
+const AUTO={1:'Da avviare',2:'In corso',3:'Consolidato',4:'Pienamente realizzato'};
+const usr=u=>S.users.find(x=>x.u===u);
+const nm=u=>{const x=usr(u);return x?x.nome+' '+x.cognome:(u||'—')};
+const myReg=()=>school(U().scuola)?.regione;
+const scope=()=>R()==='admin'?S.schools:R()==='polo'?S.schools.filter(s=>s.regione===myReg()):R()==='referente'?S.schools.filter(s=>s.id===U().scuola):R()==='formatore'?S.schools.filter(s=>s.regione===U().regione||S.richieste.some(r=>r.scuola===s.id&&r.formatore===me)):[];
+const formatori=()=>S.users.filter(x=>x.ruolo==='formatore'&&x.stato==='approvato');
+const lastVisit=id=>S.visite.filter(v=>v.scuola===id&&v.stato==='inviata').sort((a,b)=>b.data.localeCompare(a.data))[0];
+const reqPct=id=>{const v=lastVisit(id);if(!v)return null;return Math.round(S.reqs.reduce((a,r)=>a+(v.oss[r.id]==='si'?1:v.oss[r.id]==='parziale'?.5:0),0)/S.reqs.length*100)};
+const kpi=(n,l)=>`<div class="kpi"><b>${n}</b><span>${l}</span></div>`;
+const bar=(p,c)=>`<div class="bar"><i style="width:${Math.max(0,Math.min(100,p))}%;background:${c||'var(--pri)'}"></i></div>`;
+const stR=s=>`<span class="st ${s==='nuova'?'wa':'ok'}">${s==='nuova'?'Da assegnare':s==='assegnata'?'In programma':'Svolta'}</span>`;
+function reteItems(){const r=R(),L=[];
+ if(r==='formatore')L.push(['formatori','Area formatori']);
+ if(['referente','polo','admin'].includes(r))L.push(['richieste','Richieste di formazione'],['percorso','Percorso delle scuole']);
+ if(['formatore','polo','admin'].includes(r))L.push(['visite','Visite ed evidenze']);
+ if(r!=='docente')L.push(['albo','Albo formatori']);
+ if(['polo','admin'].includes(r))L.push(['cruscotto','Cruscotto della rete']);
+ L.push(['assistente','Assistente (fase 2)']);return L}
+function rete(cur,inner){return `<div class="note" style="margin-top:0"><b>Rete e formazione</b> · strumenti per il lavoro di formatori, Scuole Polo e Direzione nazionale.</div><div class="bo"><aside>${reteItems().map(l=>`<a href="#${l[0]}" class="${cur===l[0]?'on':''}">${l[1]}</a>`).join('')}</aside><section>${inner}</section></div>`}
+V.rete=()=>V[reteItems()[0][0]]();
+const reqTable=(L,mode)=>`<div class="scroll"><table class="t stack"><thead><tr><th>Scuola</th><th>Richiesta</th><th>Stato</th><th>Formatore e data</th><th>Azioni</th></tr></thead><tbody>${L.map(r=>{const s=school(r.scuola);let act='';
+ if(mode==='assign'&&r.stato==='nuova')act=`<button class="p" data-act="assign" data-id="${r.id}">Assegna formatore</button>`;
+ if(mode==='form'&&r.stato==='assegnata')act=`<button class="p" data-act="pres" data-id="${r.id}">Registra presenze e chiudi</button>`;
+ if(r.stato==='svolta')act=`<button data-act="att" data-id="${r.id}">Attestati (${r.presenze.length})</button>`;
+ return `<tr><td><b>${esc(s?.nome)}</b><br><span class="small mut">${esc(s?.regione)}</span></td><td>${esc(r.tipo)}<br><span class="small">${esc(r.tema)}</span>${r.note?`<br><span class="small mut">${esc(r.note)}</span>`:''}</td><td>${stR(r.stato)}</td><td>${r.formatore?esc(nm(r.formatore))+'<br><span class="small mut">'+fmt(r.data)+' · '+r.ore+' ore</span>':'<span class="small mut">Periodo richiesto: '+esc(r.periodo)+'</span>'}</td><td>${act}</td></tr>`}).join('')}</tbody></table></div>`;
+const visTable=L=>L.length?`<div class="scroll"><table class="t stack"><thead><tr><th>Scuola</th><th>Data e tipo</th><th>Formatore</th><th>Requisiti</th><th></th></tr></thead><tbody>${L.sort((a,b)=>b.data.localeCompare(a.data)).map(v=>{const p=v.stato==='inviata'?Math.round(S.reqs.reduce((a,r)=>a+(v.oss[r.id]==='si'?1:v.oss[r.id]==='parziale'?.5:0),0)/S.reqs.length*100):null;return `<tr><td><b>${esc(school(v.scuola)?.nome)}</b></td><td>${fmt(v.data)}<br><span class="small mut">${esc(v.tipo)}</span></td><td>${esc(nm(v.autore))}</td><td>${p===null?'<span class="st wa">Bozza</span>':p+'%'+bar(p)}</td><td>${v.stato==='inviata'?`<button data-act="report" data-id="${v.id}">Report</button>`:`<a href="#visita-${v.id}">Completa</a>`}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="mut">Nessuna visita registrata.</p>';
+
+V.formatori=()=>{if(R()!=='formatore')return rete('','<p>Area riservata ai formatori.</p>');
+ const u=U(),mine=S.richieste.filter(r=>r.formatore===me),pro=mine.filter(r=>r.stato==='assegnata').sort((a,b)=>a.data.localeCompare(b.data)),fatte=mine.filter(r=>r.stato==='svolta'),vis=S.visite.filter(v=>v.autore===me);
+ return rete('formatori',`<h1>Area formatori</h1><p class="mut">${esc(nm(me))} · ${u.gruppo==='GFF'?'Gruppo Formatori dei Formatori (GFF)':'Gruppo Formatori (GF)'} · ${esc(u.regione)}</p>
+ <div class="kpis">${kpi(pro.length,'formazioni in programma')}${kpi(fatte.reduce((a,r)=>a+r.ore,0),'ore di formazione svolte')}${kpi(fatte.reduce((a,r)=>a+r.presenze.length,0),'docenti formati')}${kpi(vis.length,'visite registrate')}</div>
+ <h2>In programma</h2>${pro.length?reqTable(pro,'form'):'<p class="mut">Nessuna formazione in programma.</p>'}
+ <h2>Svolte</h2>${fatte.length?reqTable(fatte,'form'):'<p class="mut">Nessuna formazione svolta.</p>'}
+ <div class="hero2" style="margin-top:20px"><h2>Le mie visite</h2><button class="p" data-act="newvis">Nuova visita</button></div>${visTable(vis)}`)};
+
+V.richieste=()=>{if(!['referente','polo','admin'].includes(R()))return rete('','<p>Sezione riservata a referenti, Scuole Polo ed e-Lab.</p>');
+ const ids=scope().map(s=>s.id),L=S.richieste.filter(r=>ids.includes(r.scuola)).sort((a,b)=>b.id-a.id),ref=R()==='referente';
+ return rete('richieste',`<h1>Richieste di formazione</h1><p class="mut">${ref?'Chiedi formazione o affiancamento per la tua scuola: la rete assegna il formatore più adatto.':'Assegna le richieste ai formatori: la piattaforma suggerisce prima quelli della stessa regione e con le competenze adatte.'}</p>
+ ${ref?`<div class="box" style="max-width:720px"><h3>Nuova richiesta per ${esc(school(U().scuola).nome)}</h3><div class="row"><div style="flex:1 1 200px"><label for="rq_t">Tipo</label><select id="rq_t"><option>Formazione iniziale</option><option>Affiancamento</option><option>Approfondimento tematico</option></select></div><div style="flex:1 1 200px"><label for="rq_p">Periodo preferito</label><input id="rq_p" placeholder="es. Marzo 2027"></div></div><label for="rq_m">Tema</label><input id="rq_m" placeholder="es. Allestimento delle aule della primaria"><label for="rq_n">Note</label><textarea id="rq_n" rows="2"></textarea><div style="margin-top:10px"><button class="p" data-act="addreq">Invia richiesta</button></div></div>`:''}
+ ${L.length?reqTable(L,ref?'':'assign'):'<p class="mut">Nessuna richiesta.</p>'}`)};
+
+V.percorso=id=>{if(!['referente','polo','admin'].includes(R()))return rete('','<p>Sezione riservata.</p>');
+ const L=scope();if(!L.length)return rete('percorso','<p>Nessuna scuola.</p>');
+ const s=L.find(x=>x.id===id)||L[0],fi=FASI.indexOf(s.fase),lv=lastVisit(s.id),canF=['polo','admin'].includes(R()),canA=R()==='referente'&&U().scuola===s.id;
+ const forms=S.richieste.filter(r=>r.scuola===s.id),vis=S.visite.filter(v=>v.scuola===s.id&&v.stato==='inviata');
+ return rete('percorso',`${L.length>1?`<label for="selsc">Scuola</label><select id="selsc" style="max-width:420px">${L.map(x=>`<option value="${x.id}" ${x.id===s.id?'selected':''}>${esc(x.nome)} · ${esc(x.regione)}</option>`).join('')}</select>`:''}
+ <h1 style="margin-top:14px">${esc(s.nome)}</h1><p class="mut">${esc(s.regione)}${s.polo?' · Scuola Polo':''} · nella rete dal ${s.anno}</p>
+ <div class="steps">${FASI.map((f,i)=>`<div class="${i<=fi?'on':''}"><b>${i+1}</b>${f}${canF&&i!==fi?`<button data-act="fase" data-id="${s.id}" data-f="${f}">Imposta</button>`:''}</div>`).join('')}</div>
+ <div class="kpis">${kpi(reqPct(s.id)??'—',lv?'% requisiti all’ultima visita':'nessuna visita ancora')}${kpi(forms.filter(r=>r.stato==='svolta').reduce((a,r)=>a+r.ore,0),'ore di formazione ricevute')}${kpi(forms.filter(r=>r.stato!=='svolta').length,'richieste aperte')}</div>
+ <h2>Requisiti del modello</h2><p class="small mut">Elenco di esempio: va sostituito con i requisiti e gli impegni ufficiali della Rete. A sinistra l’evidenza raccolta in visita${lv?' il '+fmt(lv.data)+' da '+esc(nm(lv.autore)):''}, a destra l’autovalutazione della scuola.</p>
+ <div class="scroll"><table class="t stack"><thead><tr><th>Requisito</th><th>Evidenza in visita</th><th>Autovalutazione</th></tr></thead><tbody>${S.reqs.map(r=>{const o=lv?.oss[r.id];return `<tr><td>${esc(r.t)}</td><td>${o?`<span class="st ${o==='si'?'ok':o==='parziale'?'wa':'no'}">${VAL[o]}</span>`:'<span class="mut">—</span>'}</td><td>${canA?`<select data-auto="${s.id}" data-r="${r.id}" aria-label="Autovalutazione"><option value="">—</option>${Object.entries(AUTO).map(([k,l])=>`<option value="${k}" ${s.auto[r.id]==k?'selected':''}>${l}</option>`).join('')}</select>`:esc(AUTO[s.auto[r.id]]||'—')}</td></tr>`}).join('')}</tbody></table></div>
+ <h2>Storico</h2>${forms.length?reqTable(forms,canF?'assign':''):'<p class="mut">Nessuna formazione.</p>'}<h3 style="margin-top:16px">Visite</h3>${visTable(vis)}`)};
+
+V.visite=()=>{if(!['formatore','polo','admin'].includes(R()))return rete('','<p>Sezione riservata.</p>');
+ const ids=scope().map(s=>s.id),L=R()==='formatore'?S.visite.filter(v=>v.autore===me):S.visite.filter(v=>ids.includes(v.scuola));
+ return rete('visite',`<div class="hero2"><h1>Visite ed evidenze</h1><button class="p" data-act="newvis">Nuova visita</button></div><p class="mut">La scheda di osservazione si compila da tablet durante la visita; il report si genera da solo e aggiorna il percorso della scuola.</p>${visTable(L)}`)};
+V.visita=id=>{const v=S.visite.find(x=>x.id===id);if(!v)return rete('visite','<p>Visita non trovata.</p>');
+ if(v.stato==='inviata'||(v.autore!==me&&!isAdm()))return rete('visite',`<p><a href="#visite">← Visite</a></p><h1>Visita a ${esc(school(v.scuola)?.nome)}</h1><button data-act="report" data-id="${v.id}">Apri il report</button>`);
+ return rete('visite',`<p><a href="#visite">← Visite</a></p><h1>Scheda di osservazione</h1><p class="mut">${esc(school(v.scuola)?.nome)} · ${esc(nm(v.autore))}</p>
+ <div class="row"><div style="flex:1 1 180px"><label for="vi_d">Data</label><input id="vi_d" type="date" value="${esc(v.data)}"></div><div style="flex:1 1 200px"><label for="vi_t">Tipo di visita</label><select id="vi_t">${['Affiancamento','Verifica requisiti','Visita di scambio'].map(x=>`<option ${v.tipo===x?'selected':''}>${x}</option>`).join('')}</select></div></div>
+ <h2 style="margin-top:18px">Requisiti osservati</h2><p class="small mut">Elenco di esempio, da sostituire con quello ufficiale della Rete.</p>${S.reqs.map(r=>`<div class="obs"><span>${esc(r.t)}</span><div class="seg">${Object.entries(VAL).map(([k,l])=>`<label><input type="radio" name="o_${r.id}" value="${k}" ${v.oss[r.id]===k?'checked':''}>${l}</label>`).join('')}</div></div>`).join('')}
+ <label for="vi_f">Punti di forza</label><textarea id="vi_f" rows="3">${esc(v.forza)}</textarea><label for="vi_s">Suggerimenti per il miglioramento</label><textarea id="vi_s" rows="3">${esc(v.sugg)}</textarea>
+ <div class="row" style="margin-top:14px"><button data-act="savevis" data-id="${v.id}">Salva bozza</button><button class="p" data-act="sendvis" data-id="${v.id}">Invia report</button></div>`)};
+function report(v){const s=school(v.scuola),p=Math.round(S.reqs.reduce((a,r)=>a+(v.oss[r.id]==='si'?1:v.oss[r.id]==='parziale'?.5:0),0)/S.reqs.length*100);
+ modal(`<h2>Report di visita</h2><div class="paper"><div class="hd"><span>Rete Senza Zaino · Report di visita</span><span>${fmt(v.data)}</span></div><h1 style="font-size:22px">${esc(s?.nome)}</h1><p style="font-size:12px;color:#55606e">${esc(s?.regione)} · ${esc(v.tipo)} · ${esc(nm(v.autore))}</p><p><b>Requisiti presenti: ${p}%</b></p><table style="width:100%;border-collapse:collapse;font-size:13px">${S.reqs.map(r=>`<tr><td style="border-bottom:1px solid #dde;padding:5px 4px">${esc(r.t)}</td><td style="border-bottom:1px solid #dde;padding:5px 4px;font-weight:700">${VAL[v.oss[r.id]]||'—'}</td></tr>`).join('')}</table><h3>Punti di forza</h3><p>${esc(v.forza)||'—'}</p><h3>Suggerimenti</h3><p>${esc(v.sugg)||'—'}</p></div><div class="row" style="margin-top:14px"><button class="p" data-act="dl" data-n="Report visita ${esc(s?.nome)}.pdf">Scarica PDF</button></div>`)}
+
+V.albo=()=>{if(R()==='docente')return rete('','<p>Sezione riservata.</p>');const u=U();
+ const regs=[...new Set(formatori().map(f=>f.regione))].sort();
+ return rete('albo',`<h1>Albo formatori</h1><p class="mut">Formatori del GF e del GFF con competenze, regione e disponibilità. L’Albo è gestito dalla scuola capofila.</p>
+ ${R()==='formatore'?`<div class="box" style="max-width:720px"><h3>Il mio profilo</h3><label for="pf_c">Competenze (separate da virgola)</label><input id="pf_c" value="${esc((u.comp||[]).join(', '))}"><label for="pf_d">Disponibilità</label><input id="pf_d" value="${esc(u.disp||'')}"><div style="margin-top:10px"><button class="p" data-act="saveprof">Salva profilo</button></div></div>`:''}
+ <div class="filters"><div><label for="al_r">Regione</label><select id="al_r"><option value="">Tutte</option>${regs.map(r=>`<option>${esc(r)}</option>`).join('')}</select></div><div><label for="al_g">Gruppo</label><select id="al_g"><option value="">Tutti</option><option>GFF</option><option>GF</option></select></div><div><label for="al_q">Competenza</label><input id="al_q" placeholder="es. valutazione"></div></div><div id="albolist">${alboList()}</div>`)};
+function alboList(){const r=$('#al_r')?.value||'',g=$('#al_g')?.value||'',q=($('#al_q')?.value||'').trim().toLowerCase();
+ const L=formatori().filter(f=>(!r||f.regione===r)&&(!g||f.gruppo===g)&&(!q||(f.comp||[]).some(c=>c.toLowerCase().includes(q))));
+ return L.length?`<div class="grid">${L.map(f=>{const fs=S.richieste.filter(x=>x.formatore===f.u&&x.stato==='svolta');return `<div class="card"><span class="tipo">${f.gruppo==='GFF'?'GFF · Formatore dei formatori':'GF · Formatore'}</span><h3 style="margin:0">${esc(f.nome)} ${esc(f.cognome)}</h3><span class="small mut">${esc(f.regione)} · ${esc(f.email)}</span><div>${(f.comp||[]).map(c=>`<span class="tag">${esc(c)}</span>`).join('')}</div><span class="small"><b>Disponibilità:</b> ${esc(f.disp||'—')}</span><span class="small mut" style="margin-top:auto">${fs.length} formazioni svolte · ${fs.reduce((a,x)=>a+x.ore,0)} ore · ${S.visite.filter(v=>v.autore===f.u).length} visite</span></div>`}).join('')}</div>`:'<p class="mut">Nessun formatore con questi criteri.</p>'}
+
+V.cruscotto=()=>{if(!['polo','admin'].includes(R()))return rete('','<p>Sezione riservata.</p>');
+ const L=scope(),ids=L.map(s=>s.id),RQ=S.richieste.filter(r=>ids.includes(r.scuola)),sv=RQ.filter(r=>r.stato==='svolta');
+ const pcts=L.map(s=>reqPct(s.id)).filter(p=>p!==null),avg=pcts.length?Math.round(pcts.reduce((a,b)=>a+b,0)/pcts.length):'—';
+ const regs=[...new Set(L.map(s=>s.regione))].sort();
+ const att=L.filter(s=>{const p=reqPct(s.id);return p===null||p<60||RQ.some(r=>r.scuola===s.id&&r.stato==='nuova')});
+ const col={'In adesione':'var(--acc)','Avvio':'#5b9bd5','A regime':'var(--pri)'};
+ return rete('cruscotto',`<h1>Cruscotto ${R()==='polo'?'della Scuola Polo · '+esc(myReg()):'della rete'}</h1><p class="small mut">Dati di esempio.</p>
+ <div class="kpis">${kpi(L.length,'scuole')}${kpi(L.filter(s=>s.fase==='In adesione').length,'in adesione')}${kpi(sv.reduce((a,r)=>a+r.ore,0),'ore di formazione svolte')}${kpi(RQ.filter(r=>r.stato==='nuova').length,'richieste da assegnare')}${kpi(avg+(avg==='—'?'':'%'),'requisiti medi in visita')}</div>
+ <h2>Per regione</h2><div class="scroll"><table class="t stack"><thead><tr><th>Regione</th><th>Scuole per fase</th><th>Requisiti medi</th><th>Ore formazione</th><th>Richieste aperte</th></tr></thead><tbody>${regs.map(g=>{const ss=L.filter(s=>s.regione===g),ps=ss.map(s=>reqPct(s.id)).filter(p=>p!==null),a=ps.length?Math.round(ps.reduce((x,y)=>x+y,0)/ps.length):null,rq=RQ.filter(r=>ss.some(s=>s.id===r.scuola));
+ return `<tr><td><b>${esc(g)}</b></td><td><div class="stackbar">${FASI.map(f=>{const n=ss.filter(s=>s.fase===f).length;return n?`<i style="flex:${n};background:${col[f]}" title="${f}: ${n}">${n}</i>`:''}).join('')}</div><span class="small mut">${FASI.map(f=>`${f}: ${ss.filter(s=>s.fase===f).length}`).join(' · ')}</span></td><td>${a===null?'—':a+'%'+bar(a)}</td><td>${rq.filter(r=>r.stato==='svolta').reduce((x,r)=>x+r.ore,0)}</td><td>${rq.filter(r=>r.stato!=='svolta').length}</td></tr>`}).join('')}</tbody></table></div>
+ <h2>Scuole che richiedono attenzione</h2><p class="small mut">Requisiti sotto il 60%, nessuna visita registrata o richieste non ancora assegnate.</p>${att.length?att.map(s=>{const p=reqPct(s.id),n=RQ.filter(r=>r.scuola===s.id&&r.stato==='nuova').length;return `<div class="comment"><a href="#percorso-${s.id}"><b>${esc(s.nome)}</b></a> <span class="small mut">· ${esc(s.regione)} · ${esc(s.fase)}</span><br><span class="small">${p===null?'Nessuna visita registrata':'Requisiti al '+p+'%'}${n?' · '+n+' richiesta da assegnare':''}</span></div>`}).join(''):'<p>Nessuna criticità.</p>'}`)};
+
+V.assistente=()=>rete('assistente',`<h1>Assistente della rete</h1><div class="note"><b>Anteprima della fase 2.</b> Nella versione reale le risposte sarebbero scritte dall’intelligenza artificiale usando solo i documenti ufficiali della Rete, sempre con i riferimenti alle fonti. Qui la ricerca è simulata sui contenuti del catalogo.</div>
+ <label for="askq">Fai una domanda sul modello</label><div class="row" style="flex-wrap:nowrap"><input id="askq" placeholder="es. Come gestisco i turni di parola nel lavoro a gruppi?"><button class="p" data-act="ask">Chiedi</button></div>
+ <div class="row" style="margin-top:10px">${['Come organizzo i tavoli a isole?','Come si usa la clessidra?','Cos’è una IpU?','Come aiuto gli alunni a correggersi da soli?'].map(q=>`<button class="small" data-act="askex" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div><div id="askres" style="margin-top:18px"></div>`);
+const strip=h=>h.replace(/<[^>]+>/g,' ').replace(/\s+/g,' ');
+function askRun(q){const W=q.toLowerCase().split(/[^a-zàèéìòù’']+/).filter(w=>w.length>3).map(w=>w.slice(0,5));if(!W.length)return '<p class="mut">Scrivi una domanda un po’ più lunga.</p>';
+ const D=[...S.schede.filter(vis).map(s=>({t:s.titolo,h:'#scheda-'+s.id,x:s.titolo+'. '+s.kw.join(', ')+'. '+strip(s.body)})),{t:'Glossario',h:'#glossario',x:strip(S.pagine.glossario)},{t:'Competenze degli insegnanti',h:'#competenze',x:strip(S.pagine.competenze)}];
+ const R2=D.map(d=>{const lx=d.x.toLowerCase();return {...d,sc:W.reduce((a,w)=>a+(lx.split(w).length-1)+(d.t.toLowerCase().includes(w)?3:0),0)}}).filter(d=>d.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3);
+ if(!R2.length)return '<p>Non ho trovato materiali della rete su questo tema. Nella versione reale l’assistente lo direbbe chiaramente, senza inventare risposte.</p>';
+ return `<div class="box"><p style="margin-top:0"><b>Nei materiali della rete ho trovato:</b></p>${R2.map(d=>{const ss=d.x.split(/(?<=[.!?])\s+/),hit=ss.find(s=>W.some(w=>s.toLowerCase().includes(w)))||ss[0];return `<div class="comment"><a href="${d.h}"><b>${esc(d.t)}</b></a><p style="margin:4px 0" class="small">«${esc(hit.trim().slice(0,240))}»</p></div>`}).join('')}</div>`}
+
+/* ---------- guida alle funzioni ---------- */
+const FN=[['F01','Accesso e registrazione','Esci e usa «Registrati»; cambio email in Account'],['F02','Scuole, utenti e approvazioni','Referente → La mia scuola; e-Lab → Scuole'],['F03','Profili e autorizzazioni','Cambia ruolo nella barra gialla'],['F04','Editor delle schede','Redazione → Backoffice → Modifica'],['F05','Template redazionali','Backoffice → Nuova da template'],['F06','Classificazioni configurabili','Backoffice → Classificazioni'],['F07','Collegamenti tra contenuti','Editor e box «Contenuti collegati»'],['F08','Strumenti e archivio PDF','Backoffice → Strumenti e PDF'],['F09','Pubblicazione','Backoffice → Pubblica / Ritira'],['F10','PWA e catalogo','Catalogo'],['F11','Ricerca e filtri','Catalogo: titolo, parola chiave esatta, filtri'],['F12','Pagina di dettaglio','Apri una scheda'],['F13','Esportazione in PDF','Scheda → Esporta in PDF'],['F14','Preferiti personali','Scheda → Aggiungi ai preferiti'],['F15','Permalink','Scheda → Copia permalink'],['F16','Credits','Box Credits nella scheda'],['F17','Utilità e commenti','«Mi è stato utile» e commenti'],['F18','Download di template vuoti','Modelli vuoti'],['F19','News «Spinte gentili»','Spinte gentili; Backoffice → News'],['F20','Notifiche nell’app','Badge giallo sulle news non lette'],['F21','Pagina Glossario','Glossario'],['F22','Pagina Competenze','Competenze']];
+V.guida=()=>`<h1>Guida alle funzioni</h1><p class="mut">Ogni funzione del catalogo e dove provarla. Usa la barra gialla per cambiare ruolo.</p><div class="scroll"><table class="t stack"><thead><tr><th>ID</th><th>Funzione</th><th>Dove vederla</th></tr></thead><tbody>${FN.map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table></div><h2 style="margin-top:28px">Moduli per formatori e Scuole Polo</h2><p class="mut">Supporto al lavoro di formatori, Scuole Polo e Direzione nazionale. Si trovano in «Rete e formazione».</p><div class="scroll"><table class="t stack"><thead><tr><th>ID</th><th>Modulo</th><th>Dove vederlo</th></tr></thead><tbody>${[['N01','Albo formatori GF e GFF','Qualsiasi ruolo tranne docente → Albo formatori'],['N02','Richieste di formazione e assegnazione','Referente: invia richiesta · Scuola Polo ed e-Lab: assegna formatore'],['N03','Area formatori: agenda, presenze, attestati','Formatore (Luca Bianchi o Chiara Riva)'],['N04','Percorso della scuola e autovalutazione','Referente, Scuola Polo, e-Lab → Percorso delle scuole'],['N05','Visite, scheda di osservazione e report','Formatore o Scuola Polo → Visite ed evidenze'],['N06','Cruscotto della rete per regione','Scuola Polo (sua regione) ed e-Lab (nazionale)'],['N07','Assistente sui materiali della rete (fase 2)','Tutti → Assistente']].map(f=>`<tr><td><b>${f[0]}</b></td><td>${f[1]}</td><td>${f[2]}</td></tr>`).join('')}</tbody></table></div><div class="note">Non previsti in questa prima versione: app native e store, uso offline, notifiche push, ricerca semantica o nei PDF, scrittura delle schede da parte dei docenti, statistiche e dashboard.</div>`;
+
+/* ---------- eventi ---------- */
+const A={
+ close:()=>$('#modal').classList.remove('on'),
+ more:()=>moreSheet(),
+ reset:()=>{S=seed();me=null;F={q:'',kw:'',tipo:''};save();toast('Dati demo ripristinati');go('home')},
+ as:e=>{me=e.dataset.u;loginErr='';save();go('home')},
+ logout:()=>{me=null;save();go('home')},
+ recover:()=>modal(`<h2>Recupero credenziali</h2><label for="rcm">Email dell’account</label><input id="rcm" type="email"><div style="margin-top:12px"><button class="p" data-act="recok">Invia istruzioni</button></div>`),
+ recok:()=>{A.close();toast('Email di recupero inviata (simulato)')},
+ tipo:e=>{F.tipo=e.dataset.t;S.dims.forEach(d=>{if(F.tipo&&!d.tipi.includes(F.tipo))F[d.k]=''});render()},
+ clearf:()=>{F={q:'',kw:'',tipo:F.tipo};render()},
+ fav:e=>{const u=U(),id=+e.dataset.id;u.pref=u.pref.includes(id)?u.pref.filter(x=>x!==id):[...u.pref,id];save();render()},
+ like:e=>{const s=sch(e.dataset.id);s.likes=s.likes.includes(me)?s.likes.filter(x=>x!==me):[...s.likes,me];save();render()},
+ perma:e=>{const url=location.href.split('#')[0]+'#scheda-'+e.dataset.id;navigator.clipboard?.writeText(url).then(()=>toast('Permalink copiato: chi lo apre deve accedere ed essere autorizzato'),()=>modal(`<h2>Permalink</h2><p class="small">${esc(url)}</p>`))||modal(`<h2>Permalink</h2><p class="small">${esc(url)}</p>`)},
+ pdf:e=>pdfPreview(sch(e.dataset.id)),
+ dl:e=>toast('Download di «'+e.dataset.n+'» (simulato nel prototipo)'),
+ addc:e=>{const t=$('#ctext').value.trim();if(!t)return toast('Scrivi un commento');sch(e.dataset.id).comm.push({id:nid(),u:me,t,d:today()});save();render()},
+ delc:e=>{const s=sch(e.dataset.id);s.comm=s.comm.filter(c=>c.id!=e.dataset.c);save();toast('Commento rimosso');render()},
+ mail:()=>{const v=$('#newmail').value.trim();if(!/^\S+@\S+\.\S+$/.test(v))return toast('Inserisci un’email valida');U().pendMail=v;save();toast('Link di verifica inviato a '+v+' (simulato)');render()},
+ mailok:()=>{const u=U();u.email=u.pendMail;delete u.pendMail;save();toast('Email aggiornata: stesso account');render()},
+ appr:e=>{S.users.find(x=>x.u===e.dataset.u).stato='approvato';save();toast('Utente approvato');render()},
+ rej:e=>{S.users.find(x=>x.u===e.dataset.u).stato='rifiutato';save();render()},
+ dis:e=>{S.users.find(x=>x.u===e.dataset.u).stato='disabilitato';save();render()},
+ pub:e=>{const s=sch(e.dataset.id);s.pub=!s.pub;save();toast(s.pub?'Scheda pubblicata: ora è nel catalogo':'Scheda ritirata: non è più consultabile');render()},
+ new:()=>{const id=nid();S.schede.push({id,tipo:'Percorso',titolo:'Nuova scheda',vis:'scuola',meta:M(0,'','','','',''),kw:[],links:[],str:[],pub:false,tpl:false,credits:'',likes:[],comm:[],body:'<h2>Obiettivi</h2><p></p>'});save();go('edit-'+id)},
+ fromtpl:()=>modal(`<h2>Nuova scheda da template</h2><p class="small mut">Si crea una copia indipendente, non pubblicata e non marcata come template, con le stesse associazioni a schede e Strumenti.</p>${S.schede.filter(s=>s.tpl).map(s=>`<p><button data-act="copytpl" data-id="${s.id}">${esc(s.titolo)}</button></p>`).join('')||'<p>Nessun template disponibile.</p>'}`),
+ copytpl:e=>{const t=sch(e.dataset.id),id=nid();S.schede.push({...JSON.parse(JSON.stringify(t)),id,titolo:'Nuova scheda da «'+t.titolo+'»',tpl:false,pub:false,likes:[],comm:[]});save();A.close();go('edit-'+id)},
+ saves:e=>{const s=sch(e.dataset.id);s.titolo=$('#e_t').value.trim()||'Senza titolo';s.tipo=$('#e_tipo').value;s.vis=$('#e_vis').value;S.dims.forEach(d=>{const el=$('#e_'+d.k);s.meta[d.k]=el&&d.tipi.includes(s.tipo)?el.value:''});s.kw=[...new Set($('#e_kw').value.split(',').map(x=>x.trim()).filter(Boolean))];s.body=$('#e_body').innerHTML;s.str=[...document.querySelectorAll('.e_str:checked')].map(x=>+x.value);s.links=[...document.querySelectorAll('.e_lnk:checked')].map(x=>+x.value);s.credits=$('#e_cr').value;s.tpl=$('#e_tpl').checked;s.pub=$('#e_pub').checked;save();toast(s.pub&&!s.tpl?'Salvato: le modifiche sono già visibili nel catalogo':'Salvato');render()},
+ newstr:()=>{S.strumenti.push({id:nid(),titolo:'Nuovo Strumento',tipo:S.strTipi[0]||'',files:[]});save();render()},
+ delodt:e=>{S.modelli=S.modelli.filter(m=>m.id!=e.dataset.id);save();render()},
+ addv:e=>{const i=+e.dataset.d,el=$('#nv_'+i),v=el.value.trim();if(v&&!S.dims[i].v.includes(v)){S.dims[i].v.push(v);save();render()}},
+ delv:e=>{S.dims[+e.dataset.d].v.splice(+e.dataset.j,1);save();render()},
+ addst:()=>{const v=$('#nst').value.trim();if(v){S.strTipi.push(v);save();render()}},
+ delst:e=>{S.strTipi.splice(+e.dataset.j,1);save();render()},
+ newnews:()=>{const id=nid();S.news.push({id,titolo:'Nuova news',data:today(),testo:'',link:'',dest:'tutti',pub:false,notif:false,letti:[]});save();go('newsedit-'+id)},
+ saven:e=>{const n=S.news.find(x=>x.id==e.dataset.id);n.titolo=$('#n_t').value;n.data=$('#n_d').value||today();n.dest=$('#n_dest').value;n.testo=$('#n_x').value;n.link=$('#n_l').value.trim();n.pub=$('#n_p').checked;let msg='News salvata';if(n.pub&&!n.notif){n.notif=true;n.letti=[];msg='Pubblicata: gli utenti autorizzati vedono un avviso'}else if(n.pub)msg='Modifica salvata: nessun nuovo avviso';save();toast(msg);go('bo-news')},
+ savepg:e=>{S.pagine[e.dataset.k]=$('#pg_'+e.dataset.k).innerHTML;save();toast('Pagina aggiornata')},
+ usemecc:e=>{const s=school(e.dataset.id);if(!s.mecc)return toast('Inserisci prima il codice meccanografico');s.codice=s.mecc;save();render()},
+ addreq:()=>{const t=$('#rq_m').value.trim();if(!t)return toast('Indica il tema della richiesta');S.richieste.push({id:nid(),scuola:U().scuola,tipo:$('#rq_t').value,tema:t,periodo:$('#rq_p').value.trim()||'Da concordare',note:$('#rq_n').value.trim(),stato:'nuova',formatore:'',data:'',ore:0,presenze:[]});save();toast('Richiesta inviata alla Scuola Polo e a e-Lab');render()},
+ assign:e=>{const r=S.richieste.find(x=>x.id==e.dataset.id),s=school(r.scuola),W=r.tema.toLowerCase().split(/\W+/).filter(w=>w.length>3);
+  const L=formatori().map(f=>({f,sc:(f.regione===s.regione?10:0)+(f.comp||[]).filter(c=>W.some(w=>c.toLowerCase().includes(w.slice(0,5)))).length*3+(r.tipo==='Formazione iniziale'&&f.gruppo==='GFF'?1:0)})).sort((a,b)=>b.sc-a.sc);
+  modal(`<h2>Assegna formatore</h2><p class="small mut">${esc(s.nome)} · ${esc(r.tipo)}: ${esc(r.tema)}</p><div class="row"><div style="flex:1"><label for="as_d">Data</label><input id="as_d" type="date"></div><div style="flex:1"><label for="as_o">Ore</label><input id="as_o" type="number" min="1" value="${r.tipo==='Formazione iniziale'?12:4}"></div></div><h3 style="margin-top:16px">Formatori suggeriti</h3>${L.map(({f,sc},i)=>`<div class="comment row" style="justify-content:space-between"><span><b>${esc(f.nome)} ${esc(f.cognome)}</b> <span class="small mut">${f.gruppo} · ${esc(f.regione)}</span>${i===0&&sc>=10?' <span class="badge">Consigliato</span>':''}<br><span class="small">${(f.comp||[]).map(esc).join(' · ')}</span></span><button class="p" data-act="doassign" data-id="${r.id}" data-u="${f.u}">Assegna</button></div>`).join('')}`)},
+ doassign:e=>{const r=S.richieste.find(x=>x.id==e.dataset.id),d=$('#as_d').value;if(!d)return toast('Scegli la data');r.formatore=e.dataset.u;r.data=d;r.ore=Math.max(1,+$('#as_o').value||1);r.stato='assegnata';save();A.close();toast('Assegnata a '+nm(r.formatore)+': riceverà l’avviso (simulato)');render()},
+ pres:e=>{const r=S.richieste.find(x=>x.id==e.dataset.id);modal(`<h2>Registro presenze</h2><p class="small mut">${esc(school(r.scuola)?.nome)} · ${esc(r.tema)} · ${fmt(r.data)}</p><label for="pr_l">Partecipanti, uno per riga</label><textarea id="pr_l" rows="7" placeholder="Nome Cognome"></textarea><div style="margin-top:12px"><button class="p" data-act="closereq" data-id="${r.id}">Chiudi la formazione e genera gli attestati</button></div>`)},
+ closereq:e=>{const r=S.richieste.find(x=>x.id==e.dataset.id),L=$('#pr_l').value.split('\n').map(x=>x.trim()).filter(Boolean);if(!L.length)return toast('Inserisci almeno un partecipante');r.presenze=L;r.stato='svolta';save();A.close();toast('Formazione chiusa: '+L.length+' attestati pronti');render()},
+ att:e=>{const r=S.richieste.find(x=>x.id==e.dataset.id),s=school(r.scuola);modal(`<h2>Attestati di partecipazione</h2><p class="small mut">${r.presenze.length} attestati generati dal registro presenze.</p>${r.presenze.map(p=>`<div class="paper" style="margin-bottom:12px;text-align:center"><div class="hd"><span>Rete Senza Zaino per una Scuola Comunità</span><span>Attestato</span></div><p style="font-size:12px;color:#55606e;margin:0">Si attesta che</p><h2 style="margin:6px 0">${esc(p)}</h2><p style="margin:0">ha partecipato a <b>${esc(r.tipo)}: ${esc(r.tema)}</b><br>presso ${esc(s?.nome)} il ${fmt(r.data)}, per ${r.ore} ore,<br>con il formatore ${esc(nm(r.formatore))}.</p><p style="font-size:11px;color:#55606e;margin:12px 0 0">Istituto capofila della Rete</p></div>`).join('')}<button class="p" data-act="dl" data-n="Attestati ${esc(r.tema)}.zip">Scarica tutti</button>`)},
+ newvis:()=>{const L=R()==='formatore'?S.schools:scope();modal(`<h2>Nuova visita</h2><label for="nv_sc">Scuola</label><select id="nv_sc">${L.map(s=>`<option value="${s.id}">${esc(s.nome)} · ${esc(s.regione)}</option>`).join('')}</select><div style="margin-top:12px"><button class="p" data-act="createvis">Apri la scheda di osservazione</button></div>`)},
+ createvis:()=>{const id=nid();S.visite.push({id,scuola:+$('#nv_sc').value,autore:me,data:today(),tipo:'Affiancamento',oss:{},forza:'',sugg:'',stato:'bozza'});save();A.close();go('visita-'+id)},
+ savevis:e=>{visRead(e.dataset.id);save();toast('Bozza salvata')},
+ sendvis:e=>{const v=visRead(e.dataset.id);if(S.reqs.some(r=>!v.oss[r.id]))return toast('Valuta tutti i requisiti prima di inviare');v.stato='inviata';save();toast('Report inviato: il percorso della scuola è aggiornato');go('visite');setTimeout(()=>report(v),50)},
+ report:e=>report(S.visite.find(x=>x.id==e.dataset.id)),
+ fase:e=>{school(e.dataset.id).fase=e.dataset.f;save();toast('Fase aggiornata');render()},
+ saveprof:()=>{const u=U();u.comp=[...new Set($('#pf_c').value.split(',').map(x=>x.trim()).filter(Boolean))];u.disp=$('#pf_d').value.trim();save();toast('Profilo aggiornato');render()},
+ ask:()=>{$('#askres').innerHTML=askRun($('#askq').value)},
+ askex:e=>{$('#askq').value=e.dataset.q;$('#askres').innerHTML=askRun(e.dataset.q)},
+ addsc:()=>{const n=$('#ns_n').value.trim();if(!n)return toast('Inserisci il nome');let c;do{c='SZ-'+Math.floor(1000+Math.random()*9000)}while(S.schools.some(s=>s.codice===c));S.schools.push({id:nid(),nome:n,codice:c,mecc:$('#ns_m').value.trim()});save();toast('Scuola aggiunta con codice '+c);render()}
+};
+document.addEventListener('click',e=>{
+ const c=e.target.closest('[data-cmd]');
+ if(c){e.preventDefault();const k=c.dataset.cmd;if(k==='h2'||k==='p')document.execCommand('formatBlock',false,k);else if(k==='table')document.execCommand('insertHTML',false,'<table><tr><th>Colonna 1</th><th>Colonna 2</th></tr><tr><td>…</td><td>…</td></tr></table><p></p>');else if(k==='link'){const sel=window.getSelection();if(!sel||sel.isCollapsed)return toast('Seleziona prima il testo da collegare');const r=sel.getRangeAt(0);modal(`<h2>Inserisci link</h2><label for="lkurl">Indirizzo</label><input id="lkurl" placeholder="https://"><div style="margin-top:12px"><button class="p" id="lkok">Inserisci</button></div>`);$('#lkok').onclick=()=>{const u=$('#lkurl').value.trim();A.close();if(!u)return;const s2=window.getSelection();s2.removeAllRanges();s2.addRange(r);document.execCommand('createLink',false,u)}}else document.execCommand(k);return}
+ const a=e.target.closest('[data-act]');if(a&&A[a.dataset.act]){e.preventDefault();A[a.dataset.act](a)}
+ if(e.target.id==='modal')A.close();
+});
+function visRead(id){const v=S.visite.find(x=>x.id==id);v.data=$('#vi_d').value||today();v.tipo=$('#vi_t').value;S.reqs.forEach(r=>{const c=document.querySelector(`input[name="o_${r.id}"]:checked`);if(c)v.oss[r.id]=c.value});v.forza=$('#vi_f').value;v.sugg=$('#vi_s').value;return v}
+document.addEventListener('mousedown',e=>{if(e.target.closest('[data-cmd]'))e.preventDefault()});
+document.addEventListener('submit',e=>{
+ e.preventDefault();
+ if(e.target.id==='flogin'){const u=$('#lu').value.trim(),x=S.users.find(y=>y.u===u);if(!x){loginErr='Username o password non corretti.';return render()}if(x.stato==='disabilitato'||x.stato==='rifiutato'){loginErr='Account non abilitato.';return render()}loginErr='';me=u;save();go('home')}
+ if(e.target.id==='freg'){const sc=S.schools.find(s=>s.codice.toLowerCase()===$('#rc').value.trim().toLowerCase()),u=$('#ru').value.trim(),em=$('#re').value.trim();
+  if(!sc)regMsg='Codice scuola non riconosciuto.';else if(!u||S.users.some(x=>x.u===u))regMsg='Username mancante o già in uso.';else if(!/^\S+@\S+\.\S+$/.test(em))regMsg='Inserisci un’email valida.';else if(!$('#rn').value.trim()||!$('#rg').value.trim()||!$('#rp').value)regMsg='Compila tutti i campi.';
+  else{S.users.push({u,nome:$('#rn').value.trim(),cognome:$('#rg').value.trim(),email:em,scuola:sc.id,ruolo:'docente',stato:'attesa',pref:[]});save();regMsg=`Registrazione inviata per <b>${esc(sc.nome)}</b>. Il tuo account è in attesa di approvazione. Puoi già accedere come <b>${esc(u)}</b> per vedere la schermata di attesa.`}
+  render()}
+});
+document.addEventListener('input',e=>{
+ const t=e.target;
+ if(t.id==='fq'||t.id==='fkw'){F[t.id==='fq'?'q':'kw']=t.value;$('#results').innerHTML=results()}
+ if(t.id==='al_q')$('#albolist').innerHTML=alboList();
+});
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.id==='al_r'||t.id==='al_g'){$('#albolist').innerHTML=alboList();return}
+ if(t.id==='selsc'){go('percorso-'+t.value);return}
+ if(t.dataset.auto){const s=school(t.dataset.auto);if(t.value)s.auto[t.dataset.r]=+t.value;else delete s.auto[t.dataset.r];save();toast('Autovalutazione salvata');return}
+ if(t.id==='rolesel'){me=t.value||null;loginErr='';save();go('home');return}
+ if(t.dataset.dim){F[t.dataset.dim]=t.value;$('#results').innerHTML=results();return}
+ if(t.dataset.str){S.strumenti.find(x=>x.id==t.dataset.str)[t.dataset.f]=t.value;save();return}
+ if(t.dataset.strf){const s=S.strumenti.find(x=>x.id==t.dataset.strf),v=+t.value;s.files=t.checked?[...s.files,v]:s.files.filter(x=>x!==v);save();render();return}
+ if(t.dataset.app){const d=S.dims[+t.dataset.app];d.tipi=t.checked?[...new Set([...d.tipi,t.value])]:d.tipi.filter(x=>x!==t.value);save();return}
+ if(t.dataset.sc){school(t.dataset.sc)[t.dataset.f]=t.value.trim();save();return}
+ if(t.dataset.us){const x=S.users.find(y=>y.u===t.dataset.us);const old=x[t.dataset.f];x[t.dataset.f]=t.dataset.f==='scuola'?+t.value:t.value;save();if(t.dataset.f==='scuola'&&old!==x.scuola)toast('Cambio scuola confermato: account, preferiti e commenti conservati');if(t.dataset.us===me)render();return}
+ if(t.id==='pdfup'&&t.files[0]){const f=t.files[0];S.pdfs.push({id:nid(),nome:f.name,kb:Math.max(1,Math.round(f.size/1024))});save();toast('PDF caricato in archivio');render();return}
+ if(t.id==='odtup'&&t.files[0]){const f=t.files[0];S.modelli.push({id:nid(),nome:f.name,kb:Math.max(1,Math.round(f.size/1024))});save();toast('Modello caricato');render();return}
+ if(t.id==='e_img'&&t.files[0]){const r=new FileReader();r.onload=()=>{$('#e_body').focus();document.execCommand('insertImage',false,r.result)};r.readAsDataURL(t.files[0]);return}
+ if(t.id==='n_img'&&t.files[0]){const r=new FileReader(),id=route()[1];r.onload=()=>{const n=S.news.find(x=>x.id===id);if(n){n.img=r.result;save();toast('Immagine aggiunta')}};r.readAsDataURL(t.files[0]);return}
+ if(t.id==='e_tipo'){const s=sch(route()[1]);if(s){s.tipo=t.value;render()}}
+});
+addEventListener('hashchange',render);
+
+function start(d){S=load();let m=null;try{m=localStorage.getItem(KM)}catch(e){}me=(d&&d.me!==undefined)?d.me:(m||null);if(me&&!S.users.some(x=>x.u===me))me=null;render()}
+const h=window.claude?.hot;
+h?.snapshot?.(()=>({me}));
+h?.ready?h.ready(start):start(h?.data??{});
+}
+</script>
+</body>
+</html>
